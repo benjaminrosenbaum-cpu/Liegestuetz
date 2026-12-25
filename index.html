@@ -5,23 +5,27 @@
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-title" content="Liegestütze">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#e3eef2"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#1b3440">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#17140b);--ink:light-dark(#17130a,#f7f1de);--mat:light-dark(#ffd02e,#3b3000);--big:light-dark(#17130a,#ffd02e);--a:light-dark(#1f3fd6,#9db0ff);--b:light-dark(#cf2222,#ff9384);--on:light-dark(#fff,#17130a);--soft:light-dark(#f4f1e6,#262113);--mute:light-dark(#5d5645,#c0b79b);--line:light-dark(#d9d3c0,#4a4228)}
+/* Ruhige Farben: gedämpftes Blau und Salbeigrün, wenig Sättigung */
+:root{color-scheme:light dark;--bg:light-dark(#f3f8f9,#14262f);--sky:light-dark(#dbe9ef,#1b3440);--card:light-dark(#fff,#1d343f);--ink:light-dark(#24404d,#e4eef1);--mute:light-dark(#557080,#a3b9c2);--line:light-dark(#d5e2e7,#34505d);--soft:light-dark(#e9f1f4,#284450);
+--a:light-dark(#5b93b3,#8fbfd8);--b:light-dark(#78a58d,#a6ccb5);--at:light-dark(#32698a,#a5cee3);--bt:light-dark(#40705a,#b6d8c4);--af:light-dark(#dceaf2,#28495a);--bf:light-dark(#dfece4,#2c4a43)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-x:clip}
-h1,h2,p{margin:0}h2,.num{font-weight:800;letter-spacing:-.02em;line-height:1.05}h2{font-size:32px}
-.in{max-width:760px;margin:auto;padding-inline:16px}
-button,input{font:inherit;color:inherit;min-height:44px;border-radius:8px}
-button{cursor:pointer;border:0;background:var(--soft);font-weight:700;padding:8px 12px}
+body{margin:0;background:linear-gradient(var(--sky),var(--bg) 520px) no-repeat var(--bg);color:var(--ink);font:16px/1.5 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h2{font-size:22px;font-weight:600;line-height:1.2}.num{font-weight:500;line-height:1.05;font-variant-numeric:tabular-nums}
+.card{background:var(--card);border-radius:24px;padding:18px;box-shadow:0 6px 24px light-dark(#24404d14,#00000026)}
+.in{max-width:560px;margin:auto;padding-inline:16px}
+button,input{font:inherit;color:inherit;min-height:48px;border-radius:16px}
+button{cursor:pointer;border:0;background:var(--soft);font-weight:600;padding:8px 12px}
 button:disabled{opacity:.4;cursor:default}
-input{font-size:16px;background:var(--bg);border:2px solid var(--line);padding:8px 12px;width:100%}
+input{font-size:16px;background:var(--card);border:1.5px solid var(--line);padding:8px 12px;width:100%}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-[hidden]{display:none!important}.a{--c:var(--a)}.b{--c:var(--b)}
+[hidden]{display:none!important}.a{--c:var(--a);--t:var(--at);--f:var(--af)}.b{--c:var(--b);--t:var(--bt);--f:var(--bf)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #setup{padding-block:24px 48px}#setup h1{font-size:34px;line-height:1.05;margin-bottom:10px}
 #setup ol{padding-left:22px}#setup li{margin-bottom:10px}#setup form{display:grid;gap:12px}#setup label{font-weight:600}
-#setup button{background:light-dark(#1f3fd6,#9db0ff);color:var(--on)}#setup summary{font-size:18px}
+#setup button{background:var(--af);color:var(--at)}#setup summary{font-size:18px}
 </style></head><body>
 
 <section id="setup" class="in" hidden>
@@ -37,23 +41,24 @@ input{font-size:16px;background:var(--bg);border:2px solid var(--line);padding:8
 <div id="app" hidden>
 
 <style>
-#top{background:var(--mat);padding-block:14px 0}
-#top h1{font-size:17px;font-weight:700}
-.nav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center;margin-top:6px}
-.nav button{background:none;padding:0;font-size:28px;line-height:1}
-#datum{font-weight:600}
-#ziel{font-size:clamp(120px,38vw,210px);line-height:.86;text-align:center;color:var(--big);margin-top:4px}
-#unter{text-align:center;font-weight:600;font-size:18px}
-#zurueck{display:block;margin:4px auto 0;background:none;text-decoration:underline}
-#wer{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-#wer button{background:none;border-radius:14px 14px 0 0;padding:4px 10px 12px;text-align:left;font-weight:600}
-#wer button[aria-pressed=true]{background:var(--bg)}
-#wer svg{display:block;width:100%;height:auto;color:var(--c)}
-#wer .b svg{transform:scaleX(-1)}
-#wer .n{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#wer .num{font-size:34px;color:var(--c)}#wer small{font-size:16px}
-.bar{display:block;height:10px;border-radius:5px;background:color-mix(in srgb,var(--c) 22%,transparent);overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--c);transition:width .3s}
+#top{padding-block:16px 0}
+#top h1{font-size:15px;font-weight:600;color:var(--mute);text-align:center}
+.nav{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;text-align:center}
+.nav button{background:none;padding:0;font-size:28px;font-weight:400;line-height:1;color:var(--mute)}
+#datum{font-weight:600;font-size:18px}
+#ziel{font-size:104px;font-weight:300;line-height:1;text-align:center;margin-top:10px}
+#unter{text-align:center;color:var(--mute);font-size:17px}
+#zurueck{display:block;margin:4px auto 0;background:none;color:var(--at)}
+#wer{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+#wer button{background:none;border-radius:24px;padding:16px 10px 14px;text-align:center}
+#wer button[aria-pressed=true]{background:var(--card);box-shadow:0 6px 24px light-dark(#24404d14,#00000026)}
+.ring{display:block;position:relative;width:min(100%,128px);margin:auto}
+.ring svg{display:block;width:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9;stroke:var(--f)}
+.ring circle+circle{stroke:var(--c);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .7s ease-out}
+.ring .num{position:absolute;inset:0;display:grid;place-content:center;font-size:36px;color:var(--t)}
+.ring small{display:block;font-size:14px;font-weight:500;color:var(--mute);margin-top:3px}
+#wer .n{display:block;margin-top:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
 </style>
 <header id="top"><div class="in">
 <h1>Liegestütze 2027</h1>
@@ -61,24 +66,24 @@ input{font-size:16px;background:var(--bg);border:2px solid var(--line);padding:8
 <p id="ziel" class="num"></p><p id="unter"></p>
 <button id="zurueck" hidden>Zu heute</button>
 <div id="wer">
-<button class="a" id="pa" aria-pressed="false"><svg viewBox="0 0 200 92" aria-hidden="true"></svg><span class="n"></span><span class="num"></span><span class="bar"><i></i></span></button>
-<button class="b" id="pb" aria-pressed="false"><svg viewBox="0 0 200 92" aria-hidden="true"></svg><span class="n"></span><span class="num"></span><span class="bar"><i></i></span></button>
+<button class="a" id="pa" aria-pressed="false"><span class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="44" pathLength="100"/></svg><span class="num"></span></span><span class="n"></span></button>
+<button class="b" id="pb" aria-pressed="false"><span class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="44" pathLength="100"/></svg><span class="num"></span></span><span class="n"></span></button>
 </div></div></header>
 
 <style>
-#ein{padding-block:18px 32px}
-#frage{font-size:18px;font-weight:600}
+#ein{padding-block:16px 32px}
+#frage{font-size:17px;text-align:center;color:var(--mute);margin-bottom:8px}
 #plus{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-#plus button{background:var(--c);color:var(--on);font-size:22px;min-height:60px}
+#plus button{background:var(--f);color:var(--t);font-size:20px;min-height:58px}
 #form{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
-#voll{width:100%;margin-top:8px;min-height:52px}
+#voll{width:100%;margin-top:8px;min-height:54px;background:light-dark(var(--t),var(--c));color:light-dark(#fff,#14262f)}
 .fuss{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px}
-#undo{background:none;padding-inline:0;text-decoration:underline;font-weight:600}#undo:disabled{visibility:hidden}
+#undo{background:none;padding-inline:0;color:var(--at)}#undo:disabled{display:none}
 #status{color:var(--mute);font-size:15px;min-height:23px}
 </style>
 <main><section id="ein" class="in">
 <p id="frage">Wer bist du? Tippe oben auf deinen Namen.</p>
-<div id="ctl" hidden>
+<div id="ctl" class="card" hidden>
 <div id="plus"><button data-n="1">+1</button><button data-n="5">+5</button><button data-n="10">+10</button><button data-n="25">+25</button></div>
 <form id="form"><input id="stand" aria-label="Stand für diesen Tag" type="number" inputmode="numeric" min="0" max="9999" step="1" autocomplete="off"><button>Speichern</button></form>
 <button id="voll">Alles geschafft</button>
@@ -90,33 +95,33 @@ input{font-size:16px;background:var(--bg);border:2px solid var(--line);padding:8
 <style>
 #bil h2{margin-bottom:12px}
 #duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#duo div{background:var(--c);color:var(--on);border-radius:18px;padding:16px}
-#duo p{font-weight:600}#duo .n{font-weight:700;overflow-wrap:anywhere}
-#duo .num{font-size:clamp(48px,16vw,84px);margin-block:6px 2px}
+#duo div{background:var(--f);border-radius:24px;padding:18px;color:var(--ink)}
+#duo p{color:var(--mute);font-size:15px}#duo .n{font-weight:600;color:var(--t);font-size:16px;overflow-wrap:anywhere}
+#duo .num{font-size:clamp(36px,11vw,48px);margin-block:6px 4px;color:var(--ink)}
 #bil button{width:100%;margin-top:10px}
 #kal{padding-block:32px}
 #kal .nav{margin-block:8px}
-#mon{font-weight:700;font-size:18px}
+#mon{font-weight:600;font-size:17px}
 #tage{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
 #tage span{font-size:13px;color:var(--mute)}
-#tage button{background:none;padding:6px 0;min-height:48px;font-weight:600;line-height:1.2;border-radius:12px}
+#tage button{background:none;padding:6px 0;min-height:48px;font-weight:500;line-height:1.2;border-radius:12px}
 #tage button.fut{color:var(--mute);font-weight:400}
-#tage button.heute{background:var(--mat);font-weight:700}#tage button.sel{box-shadow:inset 0 0 0 2px var(--ink)}
+#tage button.heute{background:var(--soft);font-weight:600}#tage button.sel{box-shadow:inset 0 0 0 1.5px var(--a)}
 #tage .dots{display:flex;justify-content:center;gap:4px;height:9px;margin-top:4px}
-#tage .dots i{width:9px;height:9px;border-radius:50%;border:2px solid var(--c)}#tage .dots .ok{background:var(--c)}#tage .dots .no{border-color:var(--line)}
+#tage .dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--c)}#tage .dots .ok{background:var(--c)}#tage .dots .no{border-color:var(--line)}
 .hint{color:var(--mute);font-size:15px}
 #namen{padding-block:0 48px}#teilen{width:100%;margin-top:12px}#tm{overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600;padding-block:10px}
 #nf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#nf button{grid-column:1/-1}#nf label{font-weight:600}
 </style>
-<section id="bil" class="in"><h2>Zusammen im Jahr</h2>
+<section id="bil" class="in"><h2>Euer Jahr</h2>
 <div id="duo"><div class="a"><p class="n" id="na1"></p><p class="num" id="sa"></p><p id="ta"></p></div><div class="b"><p class="n" id="nb1"></p><p class="num" id="sb"></p><p id="tb"></p></div></div>
 <button id="offen" hidden></button></section>
-<section id="kal" class="in"><h2>Kalender</h2>
+<section id="kal" class="in"><div class="card"><h2>Kalender</h2>
 <p class="hint">Voller Punkt heißt geschafft. Zum Nachtragen auf den Tag tippen.</p>
 <div class="nav"><button id="mprev" aria-label="Monat zurück">‹</button><p id="mon"></p><button id="mnext" aria-label="Monat vor">›</button></div>
-<div id="tage"></div></section>
+<div id="tage"></div></div></section>
 <section id="namen" class="in"><details><summary>Namen ändern</summary>
-<form id="nf"><label>Blau<input id="ina" maxlength="20" autocomplete="off"></label><label>Rot<input id="inb" maxlength="20" autocomplete="off"></label><button>Namen speichern</button></form></details>
+<form id="nf"><label>Blau<input id="ina" maxlength="20" autocomplete="off"></label><label>Grün<input id="inb" maxlength="20" autocomplete="off"></label><button>Namen speichern</button></form></details>
 <button id="teilen">Link an die zweite Person schicken</button><p id="tm" class="hint" role="status"></p></section></main></div>
 
 <script>
@@ -138,14 +143,6 @@ const merken=()=>ls('ls-offen',JSON.stringify(pend));
 const val=(p,d)=>pend[p+d]??data[p][d]??0;
 const say=t=>{msg=t;$('status').textContent=t};
 
-// Figuren: q=0 oben, q=1 unten
-const fig=(p,q)=>{const sy=30+q*32,hx=48,hy=82,dx=hx-52,dy=hy-sy,L=Math.hypot(dx,dy),h=Math.sqrt(Math.max(0,27*27-L*L/4));
- const ex=(52+hx)/2+h*dy/L,ey=(sy+hy)/2-h*dx/L,s='fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
- $('p'+p).querySelector('svg').innerHTML=`<path d="M4 88H196" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path d="M52 ${sy}L${ex} ${ey}L${hx} ${hy}H38" ${s} stroke-width="9"/><path d="M54 ${sy+3}L112 ${sy+(78-sy)*.42}" ${s} stroke-width="19"/><path d="M112 ${sy+(78-sy)*.42}L178 76" ${s} stroke-width="13"/><path d="M179 74L185 82" ${s} stroke-width="9"/><circle cx="30" cy="${sy-8}" r="13" fill="currentColor"/>`};
-const run={};
-const pump=(p,n)=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;cancelAnimationFrame(run[p]);const r=Math.min(3,Math.max(1,Math.ceil(n/5))),t0=performance.now();
- const f=t=>{const x=Math.max(0,t-t0)/480;if(x>=r)return fig(p,0);fig(p,(1-Math.cos(x*2*Math.PI))/2);run[p]=requestAnimationFrame(f)};run[p]=requestAnimationFrame(f)};
-
 const stats=p=>{let sum=0,ok=0,open=0,first=0,ser=0;for(let d=1;d<=today;d++){const v=val(p,d);sum+=v;if(v>=d)ok++;else if(d<today){open+=d-v;first=first||d}}
  for(let d=today;d>0;d--){if(val(p,d)>=d)ser++;else if(d<today)break}return{sum,ok,open,first,ser}};
 
@@ -158,10 +155,10 @@ function render(){
  $('prev').disabled=day<=(today?1:0);$('next').disabled=day>=365;$('zurueck').hidden=day===today;
  $('zurueck').textContent=today?'Zu heute':'Zum Probetag';
  for(const p of P){const e=$('p'+p),v=val(p,day);e.querySelector('.n').textContent=names[p];
-  const m=e.querySelector('.num');m.textContent=fmt(v);const s=document.createElement('small');s.textContent=' / '+g;m.append(s);
-  e.querySelector('i').style.width=Math.min(100,v/g*100)+'%';e.setAttribute('aria-pressed',me===p);$('n'+p+'1').textContent=names[p]}
+  const m=e.querySelector('.num');m.textContent=fmt(v);const s=document.createElement('small');s.textContent='von '+g;m.append(s);
+  const k=e.querySelector('circle+circle');k.style.strokeDashoffset=100-Math.min(100,v/g*100);k.style.opacity=v?1:0;e.setAttribute('aria-pressed',me===p);$('n'+p+'1').textContent=names[p]}
  $('frage').hidden=!!me;$('ctl').hidden=!me;
- if(me){$('ctl').className=me;const v=val(me,day),off=!ready[me]||fut;
+ if(me){$('ctl').className='card '+me;const v=val(me,day),off=!ready[me]||fut;
   document.querySelectorAll('#ctl button,#stand').forEach(b=>b.disabled=off);
   $('voll').disabled=off||v>=g;$('undo').disabled=!undo.length;$('stand').placeholder='Stand, jetzt '+v}
  const A=stats('a'),B=stats('b');
@@ -177,14 +174,14 @@ function cal(){
  let h=['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>`<span>${x}</span>`).join('')+'<i></i>'.repeat(off);
  const d0=Math.round((Date.UTC(2027,month,1)-Date.UTC(2027,0,1))/864e5);
  for(let i=1;i<=n;i++){const d=d0+i;const v=P.map(p=>val(p,d)),t=v.map((x,i)=>x>=d?'ok':x?'part':'no');
-  h+=`<button data-day="${d}" class="${d===day?'sel':''} ${d===today?'heute':''} ${d>today?'fut':''}" aria-label="${i}. ${$('mon').textContent}, Ziel ${d}, Blau ${v[0]}, Rot ${v[1]}">${d}<span class="dots">${d>today?'':t.map((c,i)=>`<i class="${P[i]} ${c}"></i>`).join('')}</span></button>`}
+  h+=`<button data-day="${d}" class="${d===day?'sel':''} ${d===today?'heute':''} ${d>today?'fut':''}" aria-label="${i}. ${$('mon').textContent}, Ziel ${d}, Blau ${v[0]}, Grün ${v[1]}">${d}<span class="dots">${d>today?'':t.map((c,i)=>`<i class="${P[i]} ${c}"></i>`).join('')}</span></button>`}
  $('tage').innerHTML=h;if(f)document.querySelector(`[data-day="${f}"]`)?.focus({preventScroll:true});
 }
 function go(d){day=d;if(d)month=new Date(2027,0,d).getMonth();$('stand').value='';render()}
 
 function put(p,d,n,rec=true){
  if(!ready[p])return;n=Math.max(0,Math.min(9999,Math.round(n)));const old=val(p,d);if(n===old)return;
- if(rec)undo.push([p,d,old]);pend[p+d]=n;merken();if(n>old&&d===day)pump(p,n-old);
+ if(rec)undo.push([p,d,old]);pend[p+d]=n;merken();
  say('Wird gespeichert …');clearTimeout(timer[p+d]);timer[p+d]=setTimeout(()=>save(p,d),500);render();
 }
 async function save(p,d,again){
@@ -199,7 +196,7 @@ async function save(p,d,again){
 }
 const flush=()=>{for(const p of P)for(let d=0;d<366;d++)if(pend[p+d]!==undefined)save(p,d)};
 
-for(const p of P){fig(p,0);$('p'+p).onclick=()=>{me=p;$('stand').value='';try{localStorage.setItem('ls-ich',p)}catch{}render()}}
+for(const p of P){$('p'+p).onclick=()=>{me=p;$('stand').value='';try{localStorage.setItem('ls-ich',p)}catch{}render()}}
 $('prev').onclick=()=>go(day-1);$('next').onclick=()=>go(day+1);$('zurueck').onclick=()=>go(today);
 $('plus').onclick=e=>{const n=+e.target.dataset?.n;if(n)put(me,day,val(me,day)+n)};
 $('form').onsubmit=e=>{e.preventDefault();const s=$('stand');if(s.value==='')return;put(me,day,+s.value);s.value=''};
