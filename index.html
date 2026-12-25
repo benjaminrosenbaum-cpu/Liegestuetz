@@ -22,12 +22,14 @@ button:disabled{opacity:.4;cursor:default}
 input{font-size:16px;background:var(--card);border:1.5px solid var(--line);padding:8px 12px;width:100%}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 [hidden]{display:none!important}.a{--c:var(--a);--t:var(--at);--f:var(--af)}.b{--c:var(--b);--t:var(--bt);--f:var(--bf)}.c{--c:light-dark(#988dbd,#beb5de);--t:light-dark(#675a93,#d0c8ea);--f:light-dark(#e9e6f3,#3b3b57)}
+.d{--c:light-dark(#bda06a,#dcc9a0);--t:light-dark(#7a6130,#e6d7b5);--f:light-dark(#f3ecdd,#484230)}.e{--c:light-dark(#c48c9a,#e2b6c0);--t:light-dark(#8d4e5e,#edcbd3);--f:light-dark(#f6e7ea,#4e383f)}.f{--c:light-dark(#57a3a0,#8fcdc9);--t:light-dark(#2a6d6a,#b1dfdb);--f:light-dark(#dbefee,#23494a)}.g{--c:light-dark(#8996a0,#b9c5cd);--t:light-dark(#55626b,#cfd9df);--f:light-dark(#e6ebee,#3a4a54)}.h{--c:light-dark(#c18567,#e3b199);--t:light-dark(#864d32,#efc9b7);--f:light-dark(#f6e6de,#4f392f)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #setup{padding-block:24px 48px}#setup h1{font-size:34px;line-height:1.05;margin-bottom:10px}
 #setup ol{padding-left:22px}#setup li{margin-bottom:10px}#setup form{display:grid;gap:12px}#setup label{font-weight:600}
 #setup button{background:var(--af);color:var(--at)}#setup summary{font-size:18px}
-.solo :is(#wer,#duo,#nf){grid-template-columns:minmax(0,1fr)}.solo #wer button{background:none!important;box-shadow:none!important}
+.solo :is(#wer,#duo,#felder){grid-template-columns:minmax(0,1fr)}.solo #wer button{background:none!important;box-shadow:none!important}
 .drei :is(#wer,#duo){grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.drei #wer button{padding-inline:8px}.drei .ring .num{font-size:28px}.drei .ring small{font-size:13px}.drei #duo div{padding:14px 10px}.drei #duo .num{font-size:clamp(23px,7vw,34px)}.drei #duo p{font-size:14px}
+.viele #tage .dots{flex-wrap:wrap;gap:2px 3px;width:34px;margin-inline:auto;height:14px}.viele #tage .dots i{width:6px;height:6px;border-width:1px}
 </style></head><body>
 
 <section id="setup" class="in" hidden>
@@ -68,9 +70,6 @@ input{font-size:16px;background:var(--card);border:1.5px solid var(--line);paddi
 <p id="ziel" class="num"></p><p id="unter"></p>
 <button id="zurueck" hidden>Zu heute</button>
 <div id="wer">
-<button class="a" id="pa" aria-pressed="false"><span class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="44" pathLength="100"/></svg><span class="num"></span></span><span class="n"></span></button>
-<button class="b" id="pb" aria-pressed="false"><span class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="44" pathLength="100"/></svg><span class="num"></span></span><span class="n"></span></button>
-<button class="c" id="pc" hidden aria-pressed="false"><span class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="44" pathLength="100"/></svg><span class="num"></span></span><span class="n"></span></button>
 </div></div></header>
 
 <style>
@@ -121,41 +120,43 @@ input{font-size:16px;background:var(--card);border:1.5px solid var(--line);paddi
 #tage .dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--c)}#tage .dots .ok{background:var(--c)}#tage .dots .no{border-color:var(--line)}
 .hint{color:var(--mute);font-size:15px}
 #namen{padding-block:0 48px}.lk{width:100%;margin-top:12px}#tm{overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600;padding-block:10px}
-#nf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#nf button,#lc{grid-column:1/-1}#nf label{font-weight:600}
+#felder{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;margin-block:10px}#felder label{color:var(--t)}#felder input{color:var(--ink)}#nf button{width:100%}#nf label{font-weight:600}
 </style>
 <section id="bil" class="in"><h2 id="jahr">Euer Jahr</h2>
-<div id="duo"><div class="a" id="da"><p class="n" id="na1"></p><p class="num" id="sa"></p><p id="ta"></p></div><div class="b" id="db"><p class="n" id="nb1"></p><p class="num" id="sb"></p><p id="tb"></p></div><div class="c" id="dc" hidden><p class="n" id="nc1"></p><p class="num" id="sc"></p><p id="tc"></p></div></div>
+<div id="duo"></div>
 <button id="offen" hidden></button></section>
 <section id="kal" class="in"><div class="card"><h2>Kalender</h2>
 <p class="hint">Voller Punkt heißt geschafft. Zum Nachtragen auf den Tag tippen.</p>
 <div class="nav"><button id="mprev" aria-label="Monat zurück">‹</button><p id="mon"></p><button id="mnext" aria-label="Monat vor">›</button></div>
 <div id="tage"></div></div></section>
 <section id="namen" class="in"><details id="nd"><summary>Namen ändern</summary>
-<form id="nf"><label id="la">Blau<input id="ina" maxlength="20" autocomplete="off"></label><label id="lb">Grün<input id="inb" maxlength="20" autocomplete="off"></label><label id="lc">Lila (dritte Person)<input id="inc" maxlength="20" autocomplete="off" placeholder="leer lassen, wenn ihr zu zweit seid"></label><button>Namen speichern</button></form></details>
-<button class="lk" id="dazu">Dritte Person hinzufügen</button>
-<div id="links"><button class="lk" id="lkb"></button><button class="lk" id="lkc"></button><p id="tm" class="hint" role="status">Über ihren Link sieht jede Person nur ihren eigenen Stand.</p></div></section></main></div>
+<form id="nf"><div id="felder"></div><p class="hint" id="nh">Leerst du einen Namen, verschwindet die Person aus der Ansicht. Ihre Einträge bleiben gespeichert.</p><button>Namen speichern</button></form></details>
+<button class="lk" id="dazu">Person hinzufügen</button>
+<div id="links"><div id="lkl"></div><p id="tm" class="hint" role="status">Über ihren Link sieht jede Person nur ihren eigenen Stand.</p></div></section></main></div>
 
 <script>
 {
-// a = Hauptperson, b und c = Mitmacher. nur: Ansicht eines Mitmachers, der nur sich selbst sieht
-const ALLE=['a','b','c'],FARBE={a:'Blau',b:'Grün',c:'Lila'};let P=['a','b'],abo=ALLE,nur='';
-const platz=p=>p==='c'?'b':p; // Fach im eigenen Raum, die Datenbank-Regeln kennen nur a und b
+// a = Hauptperson, b bis h = Mitmacher. nur: Ansicht eines Mitmachers, der nur sich selbst sieht
+const ALLE=[...'abcdefgh'],FARBE={a:'Blau',b:'Grün',c:'Lila',d:'Sand',e:'Rosé',f:'Türkis',g:'Grau',h:'Kupfer'},KERN=['a','b','c'];
+const je=w=>Object.fromEntries(ALLE.map(p=>[p,w()]));
+let P=['a','b'],abo=KERN,nur='',neu=''; // abo: geladene Personen, neu: Platz, der gerade hinzugefügt wird
+const platz=p=>p==='a'?'a':'b'; // Fach im eigenen Raum, die Datenbank-Regeln kennen nur a und b
 const $=i=>document.getElementById(i),fmt=n=>n.toLocaleString('de-DE');
 const doy=()=>{const t=new Date();return Math.max(0,Math.min(365,Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-Date.UTC(2027,0,1))/864e5)+1))};
 const tage=()=>{const t=new Date();return Math.round((Date.UTC(2027,0,1)-Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()))/864e5)};
 const goal=d=>d||10; // Tag 0 = Probetag vor dem Start
 let today=doy(),day=today,month=Math.max(0,new Date(2027,0,today||1).getMonth());
 let me=null;try{me=localStorage.getItem('ls-ich')}catch{}
-if(!P.includes(me))me=null;
-const data={a:{},b:{},c:{}},pend={},ready={a:false,b:false,c:false},timer={},busy={},undo=[];
-let names={a:'Person 1',b:'Person 2',c:''},nReady=false,nDirty=false,failed=false,msg='Stände werden geladen …';
+if(!ALLE.includes(me))me=null;
+const data=je(()=>({})),pend={},ready=je(()=>false),schreib=je(()=>0),timer={},busy={},undo=[];
+const NAMEN=()=>({...je(()=>''),a:'Person 1',b:'Person 2'});let names=NAMEN(),nReady=false,nDirty=false,failed=false,msg='Stände werden geladen …';
 const REGELN="{\n  \"rules\": {\n    \"chef\": {\n      \"$code\": {\n        \".write\": \"$code.length >= 20 && newData.isString() && newData.val().length >= 20 && newData.val() !== $code && (!data.exists() || data.val() === newData.val())\"\n      }\n    },\n    \"raum\": {\n      \"$code\": {\n        \".read\": \"$code.length >= 20\",\n        \"stand\": {\n          \"$p\": {\n            \"$tag\": {\n              \".write\": \"$code.length >= 20 && ($p === 'a' || $p === 'b') && $tag.matches(/^t[0-9]{1,3}$/) && newData.exists() && (!root.child('chef/' + $code).exists() || now < root.child('raum/' + root.child('chef/' + $code).val() + '/plan/' + $tag).val() || newData.val() === root.child('raum/' + root.child('chef/' + $code).val() + '/freigabe/' + $code + '/' + $tag).val())\",\n              \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999\"\n            }\n          }\n        },\n        \"namen\": {\n          \"$p\": {\n            \".write\": \"$code.length >= 20 && ($p === 'a' || $p === 'b') && newData.exists()\",\n            \".validate\": \"newData.isString() && newData.val().length <= 20\"\n          }\n        },\n        \"antrag\": {\n          \"$tag\": {\n            \".write\": \"$code.length >= 20 && $tag.matches(/^t[0-9]{1,3}$/)\",\n            \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999\"\n          }\n        },\n        \"abgelehnt\": {\n          \"$tag\": {\n            \".write\": \"$code.length >= 20 && $tag.matches(/^t[0-9]{1,3}$/)\",\n            \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999\"\n          }\n        },\n        \"plan\": {\n          \".write\": \"$code.length >= 20 && !root.child('chef/' + $code).exists() && newData.exists()\",\n          \"$tag\": {\n            \".validate\": \"$tag.matches(/^t[0-9]{1,3}$/) && newData.isNumber()\"\n          }\n        },\n        \"freigabe\": {\n          \"$ziel\": {\n            \"$tag\": {\n              \".write\": \"$code.length >= 20 && !root.child('chef/' + $code).exists() && $tag.matches(/^t[0-9]{1,3}$/) && newData.exists()\",\n              \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999\"\n            }\n          }\n        }\n      }\n    }\n  }\n}\n";
 const raum={},src={},code={};let regelnOk=true;let host='';
 // Jeder Mitmacher hat einen eigenen Raum. Dessen Code ist aus dem Hauptcode berechnet, zurückrechnen geht nicht.
 const codeFuer=async(p,c)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p+':'+c)))].slice(0,16).map(x=>x.toString(16).padStart(2,'0')).join('');
-const hash=/^#([a-z0-9.-]+\.(?:firebasedatabase\.app|firebaseio\.com))~([A-Za-z0-9]{20,})(~[bc])?$/;
+const hash=/^#([a-z0-9.-]+\.(?:firebasedatabase\.app|firebaseio\.com))~([A-Za-z0-9]{20,})(~[b-h])?$/;
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
-const req=async(p,path,v)=>{const x=await fetch(raum[p]+path+'.json',v===undefined?{signal:AbortSignal.timeout(15000)}:{method:'PUT',body:JSON.stringify(v),signal:AbortSignal.timeout(15000)});if(!x.ok)throw{status:x.status};return x.json()};
+const req=async(p,path,v)=>{if(v!==undefined)schreib[p]++;const x=await fetch(raum[p]+path+'.json',v===undefined?{signal:AbortSignal.timeout(15000)}:{method:'PUT',body:JSON.stringify(v),signal:AbortSignal.timeout(15000)});if(v!==undefined)schreib[p]++;if(!x.ok)throw{status:x.status};return x.json()};
 const merken=()=>ls(nur?'ls-offen-'+nur:'ls-offen',JSON.stringify(pend));
 const val=(p,d)=>pend[p+d]??data[p][d]??0;
 const say=t=>{msg=t;$('status').textContent=t};
@@ -171,7 +172,7 @@ async function beantragen(d,n){n=Math.max(0,Math.min(9999,Math.round(n)));if(n==
 // Admin: Freigabe liegt im Hauptraum, an den die Mitmacher nicht herankommen
 const freigeben=(p,d,n)=>req('a',`/freigabe/${code[p]}/t${d}`,n);
 async function entscheiden(p,d,ja,b){const n=antrag(p,d);if(n===undefined)return;b.disabled=true;
- try{if(ja){await freigeben(p,d,n);await req(p,`/stand/b/t${d}`,n)}else await req(p,'/abgelehnt/t'+d,n);await req(p,'/antrag/t'+d,null);say(ja?'Freigegeben':'Abgelehnt')}
+ try{if(ja){await freigeben(p,d,n);await req(p,`/stand/b/t${d}`,n)}else await req(p,'/abgelehnt/t'+d,n);await req(p,'/antrag/t'+d,null);say(ja?'Freigegeben':'Abgelehnt');if(!src[p])holen(p)}
  catch{say('Das hat nicht geklappt. Versuche es nochmal.')}b.disabled=false}
 function antraege(){const l=[];if(!nur)for(const p of P)if(p!=='a')for(const k in T[p].antrag||{}){const d=+k.slice(1),n=T[p].antrag[k];if(Number.isInteger(d)&&Number.isFinite(n))l.push([p,d,n])}
  l.sort((x,y)=>x[1]-y[1]);$('antraege').hidden=!l.length;const sig=JSON.stringify([l,names,l.map(([p,d])=>val(p,d))]);if($('al').dataset.sig===sig)return;$('al').dataset.sig=sig;
@@ -181,9 +182,20 @@ function antraege(){const l=[];if(!nur)for(const p of P)if(p!=='a')for(const k i
 let meldet=false;
 async function anmelden(){if(nur||meldet)return;meldet=true;
  try{if(Object.keys(T.a.plan||{}).length<366){const plan={};for(let d=0;d<366;d++)plan['t'+d]=new Date(2027,0,d+1,3).getTime();await req('a','/plan',plan)}
-  for(const p of ['b','c'])await req('chef','/'+code[p],code.a);regelnOk=true}
+  for(const p of abo)if(p!=='a')await req('chef','/'+code[p],code.a);regelnOk=true}
  catch(e){if(e?.status===401||e?.status===403)regelnOk=false}
  meldet=false;render()}
+
+// Ringe, Kacheln und Link-Knöpfe für die aktuellen Personen
+let gebaut='';
+function aufbau(){const sig=JSON.stringify([P,nur,names]);if(sig===gebaut)return;gebaut=sig;
+ $('wer').innerHTML=P.map(p=>`<button class="${p}" id="p${p}" data-p="${p}" aria-pressed="false"><span class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="44" pathLength="100"/></svg><span class="num"></span></span><span class="n"></span></button>`).join('');
+ $('duo').innerHTML=P.map(p=>`<div class="${p}" id="d${p}"><p class="n"></p><p class="num"></p><p></p></div>`).join('');
+ $('lkl').replaceChildren(...(nur?[]:P.filter(p=>p!=='a')).map(p=>{const b=document.createElement('button');b.className='lk';b.textContent=`Link an ${names[p]} schicken`;b.onclick=()=>teilen(links[p]);return b}))}
+function felder(){const soll=nur?[nur]:[...belegt(),...(neu?[neu]:[])],f=$('felder');
+ for(const l of [...f.children])if(!soll.includes(l.dataset.p))l.remove();
+ for(const p of soll){let i=$('name-'+p);if(!i){const l=document.createElement('label');l.className=l.dataset.p=p;l.textContent=nur?'Dein Name':FARBE[p]+(p===neu?' (neu)':'');i=document.createElement('input');i.id='name-'+p;i.maxLength=20;i.autocomplete='off';i.placeholder=p===neu?'Name eingeben':'ausgeblendet';l.append(i);f.append(l);i.value=names[p]}
+  else if(!nDirty&&document.activeElement!==i)i.value=names[p]}}
 
 function render(){
  const g=goal(day),dt=new Date(2027,0,day),fut=day>today;
@@ -193,18 +205,18 @@ function render(){
  $('unter').textContent=!day?(w===1?'Morgen geht es los':`Noch ${w} Tage bis Tag 1`):fut?'Dieser Tag kommt noch':(g===1?'Liegestütz':'Liegestütze')+(day===today?' heute':' an diesem Tag');
  $('prev').disabled=day<=(today?1:0);$('next').disabled=day>=365;$('zurueck').hidden=day===today;
  $('zurueck').textContent=today?'Zu heute':'Zum Probetag';
- for(const p of ALLE)$('p'+p).hidden=$('d'+p).hidden=!P.includes(p);
- $('app').className=['','solo','','drei'][P.length];$('dazu').hidden=!!nur||!nReady||P.length>2;$('links').hidden=!!nur;$('lkb').textContent=`Link an ${names.b} schicken`;$('lkc').hidden=!P.includes('c');$('lkc').textContent=`Link an ${names.c} schicken`;
- for(const p of P){const e=$('p'+p),v=val(p,day);e.querySelector('.n').textContent=names[p];
+ aufbau();
+ $('app').className=P.length===1?'solo':(P.length===3||P.length>4?'drei':'')+(P.length>3?' viele':'');$('dazu').hidden=!!nur||!nReady||!!neu||!naechster();$('links').hidden=$('nh').hidden=!!nur;
+ for(const p of P){const e=$('p'+p),v=val(p,day);e.querySelector('.n').textContent=names[p]||'Du';
   const m=e.querySelector('.num');m.textContent=fmt(v);const s=document.createElement('small');s.textContent='von '+g;m.append(s);
-  const k=e.querySelector('circle+circle');k.style.strokeDashoffset=100-Math.min(100,v/g*100);k.style.opacity=v?1:0;e.setAttribute('aria-pressed',me===p);$('n'+p+'1').textContent=names[p]}
+  const k=e.querySelector('circle+circle');k.style.strokeDashoffset=100-Math.min(100,v/g*100);k.style.opacity=v?1:0;e.setAttribute('aria-pressed',me===p);}
  $('frage').hidden=!!me;$('ctl').hidden=!me;
  if(me){$('ctl').className='card '+me;const v=val(me,day),off=!ready[me]||fut;
   document.querySelectorAll('#ctl button,#stand').forEach(b=>b.disabled=off);
   $('voll').disabled=off||v>=g;
   const zu=!!nur&&day<today,w=antrag(me,day),x=T[me].abgelehnt?.['t'+day];$('plus').hidden=$('voll').hidden=zu;$('hin').hidden=!zu;$('weg').hidden=!zu||w===undefined;$('sp').textContent=zu?'Beantragen':'Speichern';
   $('hin').textContent=w!==undefined?`Beantragt: ${w}. Wartet auf Freigabe.`:x!==undefined?`Dein Antrag auf ${x} wurde abgelehnt.`:'Dieser Tag ist vorbei. Eine Änderung muss der Admin freigeben.';$('undo').disabled=!undo.some(u=>!nur||u[1]>=today);$('stand').placeholder='Stand, jetzt '+v}
- for(const [p,s] of P.map(p=>[p,stats(p)])){$('s'+p).textContent=fmt(s.sum);$('t'+p).textContent=today?`${s.ok} von ${today} ${today===1?'Tag':'Tagen'} geschafft`:'Start am 1. Januar'}
+ for(const [p,s] of P.map(p=>[p,stats(p)])){const [n,z,t]=$('d'+p).children;n.textContent=names[p]||'Du';z.textContent=fmt(s.sum);t.textContent=today?`${s.ok} von ${today} ${today===1?'Tag':'Tagen'} geschafft`:'Start am 1. Januar'}
  const S=stats(me||'a');$('offen').hidden=!me||!ready[me]||!S.first;$('offen').textContent=`Tag ${S.first} nachholen`;$('offen').dataset.d=S.first;
  antraege();$('regeln').hidden=!!nur||regelnOk;cal();
 }
@@ -239,7 +251,7 @@ async function save(p,d,again){
 }
 const flush=()=>{for(const p of ALLE)for(let d=0;d<366;d++)if(pend[p+d]!==undefined)save(p,d)};
 
-for(const p of ALLE){$('p'+p).onclick=()=>{me=p;$('stand').value='';if(!nur)ls('ls-ich',p);render()}}
+$('wer').onclick=e=>{const p=e.target.closest('[data-p]')?.dataset.p;if(p){me=p;$('stand').value='';if(!nur)ls('ls-ich',p);render()}};
 $('prev').onclick=()=>go(day-1);$('next').onclick=()=>go(day+1);$('zurueck').onclick=()=>go(today);
 $('plus').onclick=e=>{const n=+e.target.dataset?.n;if(n)put(me,day,val(me,day)+n)};
 $('form').onsubmit=e=>{e.preventDefault();const s=$('stand');if(s.value==='')return;put(me,day,+s.value);s.value=''};
@@ -251,30 +263,51 @@ $('offen').onclick=e=>{go(+e.currentTarget.dataset.d);scrollTo({top:0,behavior:'
 $('mprev').onclick=()=>{month--;cal()};$('mnext').onclick=()=>{month++;cal()};
 $('tage').onclick=e=>{const b=e.target.closest('[data-day]');if(b){go(+b.dataset.day);scrollTo({top:0,behavior:'smooth'})}};
 $('nf').oninput=()=>nDirty=true;
-$('nf').onsubmit=async e=>{e.preventDefault();if(!nReady)return;const b=e.target.querySelector('button'),v={a:$('ina').value.trim()||names.a,b:$('inb').value.trim()||names.b,c:$('inc').value.trim()||(nur?names.c:'')};
- b.disabled=true;try{await Promise.all(abo.filter(p=>v[p]!==names[p]).map(p=>req(p,'/namen/'+platz(p),v[p])));names=v;personen();nDirty=false;b.textContent='Gespeichert';setTimeout(()=>b.textContent='Namen speichern',1500);render()}catch{b.textContent='Nicht gespeichert, nochmal versuchen'}b.disabled=false};
+$('nf').onsubmit=async e=>{e.preventDefault();if(!nReady)return;const b=e.target.querySelector('button'),v={...names};
+ for(const i of $('felder').querySelectorAll('input')){const p=i.parentNode.dataset.p;v[p]=i.value.trim()||(nur||p==='a'||p==='b'?names[p]:'')}
+ b.disabled=true;$('tm').textContent=HINWEIS;
+ try{const n=neu&&v[neu]?neu:'';
+  if(n&&!KERN.includes(n)){if(!regelnOk)throw{status:401};await req('chef','/'+code[n],code.a)}
+  await Promise.all(ALLE.filter(p=>v[p]!==names[p]).map(p=>req(p,'/namen/'+platz(p),v[p])));
+  if(n&&!KERN.includes(n)){const z=ALLE.indexOf(n)+1;await req('a','/freigabe/personen/t0',z);setze('a','/freigabe/personen/t0',z)}
+  if(n==='c')setze('c','/namen/b',v.c);
+  names=v;neu='';nDirty=false;$('felder').replaceChildren();if(!nur)uebernehmen('a');else render();
+  b.textContent='Gespeichert';setTimeout(()=>b.textContent='Namen speichern',1500);
+ }catch(x){b.textContent='Namen speichern';$('tm').textContent=x?.status===401||x?.status===403?'Nicht gespeichert: Für weitere Personen müssen zuerst die neuen Regeln in Firebase stehen.':'Nicht gespeichert. Prüfe deine Verbindung und versuche es nochmal.'}
+ b.disabled=false};
 const tick=()=>{const t=doy();if(t!==today){const f=day===today;today=t;f?go(t):render()}else if(!today)render()};
 setInterval(tick,60000);
 document.addEventListener('visibilitychange',()=>document.hidden?flush():tick());addEventListener('pagehide',flush);
 
-const T={a:{},b:{},c:{}};
+const T=je(()=>({}));
 function setze(p,pfad,v){const k=pfad.split('/').filter(Boolean);if(!k.length){T[p]=v||{};return}
  let o=T[p];for(const x of k.slice(0,-1))o=o[x]=o[x]&&typeof o[x]==='object'?o[x]:{};const l=k.at(-1);if(v===null)delete o[l];else o[l]=v}
-function personen(){P=nur?[nur]:names.c?['a','b','c']:['a','b'];if(nReady&&me&&!P.includes(me))me=null}
+// Belegte Plätze. Die Zahl der Plätze ab d steht im Hauptraum unter freigabe/personen
+const anzahl=()=>Math.min(ALLE.length,Math.max(3,T.a.freigabe?.personen?.t0||0));
+const belegt=()=>['a','b',...(T.c.namen?.b!==undefined?['c']:[]),...ALLE.slice(3,anzahl())];
+const naechster=()=>T.c.namen?.b===undefined&&anzahl()===3?'c':ALLE[anzahl()];
+function personen(){P=nur?[nur]:belegt().filter(p=>p==='a'||p==='b'||names[p]);if(nReady&&me&&!P.includes(me))me=null}
 function uebernehmen(p){const m={};for(const [k,v] of Object.entries(T[p].stand?.[platz(p)]||{}))if(Number.isFinite(v))m[k.slice(1)]=v;data[p]=m;ready[p]=true;
- const n=T[p].namen?.[platz(p)];if(typeof n==='string'&&(n||p==='c'))names[p]=n.slice(0,20);
- nReady=abo.every(x=>ready[x]);personen();if(nReady&&!nDirty){$('ina').value=names.a;$('inb').value=names.b;$('inc').value=names.c}render()}
+ const n=T[p].namen?.[platz(p)];if(typeof n==='string'&&(n||(p!=='a'&&p!=='b')))names[p]=n.slice(0,20);
+ if(p==='a'&&!nur){abo=ALLE.slice(0,anzahl());for(const x of abo)if(!KERN.includes(x)&&!ready[x])holen(x)}
+ nReady=abo.every(x=>ready[x]);personen();if(nReady)felder();render()}
+// Personen ab d werden regelmäßig abgefragt: Browser erlauben nur wenige dauerhafte Verbindungen gleichzeitig
+async function holen(p){const z=schreib[p],o=raum[p];try{const v=await req(p,'');if(z!==schreib[p]||o!==raum[p])return;const alt=JSON.stringify(T[p]);T[p]=v||{};if(!ready[p]||alt!==JSON.stringify(T[p])){uebernehmen(p);fertig()}}catch{}}
+const holeAlle=()=>{if(!nur&&!document.hidden)for(const p of abo)if(!KERN.includes(p))holen(p)};
+setInterval(holeAlle,10000);document.addEventListener('visibilitychange',holeAlle);
+let slow;
+function fertig(){if(!nReady)return;clearTimeout(slow);if(!umgezogen){umgezogen=true;umziehen().then(anmelden)}
+ if(Object.keys(pend).length)flush();else if(msg!=='Gespeichert')say(nur?'Dein Stand ist aktuell.':'Alle Stände sind aktuell.')}
 // Frühere Einträge der zweiten Person lagen im Hauptraum: einmalig in ihren eigenen Raum kopieren
 async function umziehen(){if(nur)return;const alt=T.a.stand?.b||{},neu=T.b.stand?.b||{};
  try{if(T.a.namen?.b&&!T.b.namen?.b)await req('b','/namen/b',T.a.namen.b);for(const k in alt)if(neu[k]===undefined)await req('b','/stand/b/'+k,alt[k])}catch{}}
 let umgezogen=false;
 function trennen(){for(const p in src){src[p].close();delete src[p]}}
 function verbinden(){
- trennen();const slow=setTimeout(()=>say('Die Stände sind gerade nicht erreichbar. Es wird weiter versucht.'),10000);
- for(const p of abo){const q=src[p]=new EventSource(raum[p]+'.json');
+ trennen();clearTimeout(slow);slow=setTimeout(()=>say('Die Stände sind gerade nicht erreichbar. Es wird weiter versucht.'),10000);
+ for(const p of nur?[nur]:KERN){const q=src[p]=new EventSource(raum[p]+'.json');
   const ev=art=>e=>{const {path,data:v}=JSON.parse(e.data);if(art==='put')setze(p,path,v);else for(const k in v)setze(p,path+'/'+k,v[k]);
-   uebernehmen(p);if(!nReady)return;clearTimeout(slow);if(!umgezogen){umgezogen=true;umziehen().then(anmelden)}
-   if(Object.keys(pend).length)flush();else if(msg!=='Gespeichert')say(nur?'Dein Stand ist aktuell.':'Alle Stände sind aktuell.')};
+   uebernehmen(p);fertig()};
   q.addEventListener('put',ev('put'));q.addEventListener('patch',ev('patch'));
   const zu=()=>{clearTimeout(slow);q.close();say('Kein Zugriff auf die Datenbank. Prüfe den Link und die Regeln.')};
   q.addEventListener('cancel',zu);q.onerror=()=>{if(q.readyState===2)zu()}}
@@ -282,9 +315,9 @@ function verbinden(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!regelnOk&&nReady)anmelden()});
 addEventListener('online',()=>{if(Object.keys(src).length)verbinden()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Object.values(src).some(q=>q.readyState===2))verbinden()});
-const links={};
-for(const p of ['b','c'])$('lk'+p).onclick=async()=>{const url=links[p];try{if(navigator.share)return await navigator.share({title:'Liegestütze 2027',url});await navigator.clipboard.writeText(url);$('tm').textContent='Link kopiert.'}catch(e){if(e?.name!=='AbortError')$('tm').textContent=url}};
-$('dazu').onclick=()=>{$('nd').open=true;$('inc').focus()};
+const links={},HINWEIS='Über ihren Link sieht jede Person nur ihren eigenen Stand.';
+async function teilen(url){try{if(navigator.share)return await navigator.share({title:'Liegestütze 2027',url});await navigator.clipboard.writeText(url);$('tm').textContent='Link kopiert.'}catch(e){if(e?.name!=='AbortError')$('tm').textContent=url}}
+$('dazu').onclick=()=>{neu=naechster()||'';if(!neu)return;$('nd').open=true;felder();render();$('name-'+neu).focus()};
 for(const k of document.querySelectorAll('.rk'))k.onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(REGELN);b.textContent='Kopiert'}catch{b.textContent='Kopieren ging nicht'}};
 $('sf').onsubmit=async e=>{e.preventDefault();const sm=$('sm'),b=e.target.querySelector('button');let h='';
  try{const u=$('surl').value.trim();h=new URL(/^https?:/.test(u)?u:'https://'+u).hostname}catch{}
@@ -296,17 +329,17 @@ $('sf').onsubmit=async e=>{e.preventDefault();const sm=$('sm'),b=e.target.queryS
  b.disabled=false};
 async function start(){
  let m=hash.exec(location.hash);
- if(!m&&!location.hash){const alt=ls('ls-raum')||ls('ls-raum-b')||ls('ls-raum-c');if(alt&&hash.test(alt)){history.replaceState(null,'',alt);m=hash.exec(alt)}}
+ if(!m&&!location.hash){const alt=ls('ls-raum')||ALLE.map(p=>ls('ls-raum-'+p)).find(Boolean);if(alt&&hash.test(alt)){history.replaceState(null,'',alt);m=hash.exec(alt)}}
  trennen();$('setup').hidden=!!m;$('app').hidden=!m;if(!m)return;
- host=m[1];nur=m[3]?.[1]||'';abo=nur?[nur]:ALLE;names={a:'Person 1',b:'Person 2',c:''};P=nur?[nur]:['a','b'];
- $('jahr').textContent=nur?'Dein Jahr':'Euer Jahr';for(const p of ALLE)$('l'+p).hidden=!abo.includes(p);
- for(const p of ['b','c'])if(!nur||nur===p){const c=nur?m[2]:await codeFuer(p,m[2]);code[p]=c;raum[p]=`https://${host}/raum/${c}`;links[p]=location.origin+location.pathname+`#${host}~${c}~${p}`}
+ host=m[1];nur=m[3]?.[1]||'';abo=nur?[nur]:KERN;names=NAMEN();neu='';nDirty=false;$('felder').replaceChildren();P=nur?[nur]:['a','b'];
+ $('jahr').textContent=nur?'Dein Jahr':'Euer Jahr';
+ for(const p of ALLE.slice(1))if(!nur||nur===p){const c=nur?m[2]:await codeFuer(p,m[2]);code[p]=c;raum[p]=`https://${host}/raum/${c}`;links[p]=location.origin+location.pathname+`#${host}~${c}~${p}`}
  code.a=nur?'':m[2];raum.chef=`https://${host}/chef`;regelnOk=true;undo.length=0;
  raum.a=nur?'':`https://${host}/raum/${m[2]}`;
  if(nur)me=nur;else{me=ls('ls-ich');if(!ALLE.includes(me))me=null}
  const k=nur?'ls-raum-'+nur:'ls-raum';for(const x in pend)delete pend[x];
  if(ls(k)===location.hash)try{Object.assign(pend,JSON.parse(ls(nur?'ls-offen-'+nur:'ls-offen')||'{}'))}catch{}else merken();
- ls(k,location.hash);for(const p of ALLE){T[p]={};ready[p]=false;data[p]={}}umgezogen=false;nReady=false;render();verbinden();
+ ls(k,location.hash);for(const p of ALLE){T[p]={};ready[p]=false;data[p]={}}umgezogen=false;nReady=false;personen();render();verbinden();
 }
 addEventListener('hashchange',start);start();
 }

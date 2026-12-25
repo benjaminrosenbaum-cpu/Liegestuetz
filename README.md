@@ -1,6 +1,6 @@
 # Liegestütze 2027
 
-Tag 1 = 1 Liegestütz, Tag 365 = 365. Zwei oder drei Personen tragen ihren Tagesstand ein, ohne Anmeldung.
+Tag 1 = 1 Liegestütz, Tag 365 = 365. Zwei bis acht Personen tragen ihren Tagesstand ein, ohne Anmeldung.
 
 - `index.html`: die ganze App, läuft über GitHub Pages
 - `regeln.json`: Sicherheitsregeln für die Firebase Realtime Database
