@@ -6,3 +6,5 @@ Tag 1 = 1 Liegestütz, Tag 365 = 365. Zwei Personen tragen ihren Tagesstand ein,
 - `regeln.json`: Sicherheitsregeln für die Firebase Realtime Database
 
 Die Adresse der Datenbank und der geheime Raum-Code stehen nur im persönlichen Link (hinter dem `#`), nicht in diesem Projekt. Den Link deshalb nirgends veröffentlichen.
+
+Der Hauptlink zeigt beide Stände. Der geteilte Link öffnet einen eigenen Raum und zeigt nur den Stand der zweiten Person.

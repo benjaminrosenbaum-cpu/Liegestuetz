@@ -26,6 +26,7 @@ input{font-size:16px;background:var(--card);border:1.5px solid var(--line);paddi
 #setup{padding-block:24px 48px}#setup h1{font-size:34px;line-height:1.05;margin-bottom:10px}
 #setup ol{padding-left:22px}#setup li{margin-bottom:10px}#setup form{display:grid;gap:12px}#setup label{font-weight:600}
 #setup button{background:var(--af);color:var(--at)}#setup summary{font-size:18px}
+.nurb :is(#pa,#duo .a,#la,#teilen,#tm){display:none}.nurb :is(#wer,#duo,#nf){grid-template-columns:minmax(0,1fr)}.nurb #wer button{background:none!important;box-shadow:none!important}
 </style></head><body>
 
 <section id="setup" class="in" hidden>
@@ -113,7 +114,7 @@ input{font-size:16px;background:var(--card);border:1.5px solid var(--line);paddi
 #namen{padding-block:0 48px}#teilen{width:100%;margin-top:12px}#tm{overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600;padding-block:10px}
 #nf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#nf button{grid-column:1/-1}#nf label{font-weight:600}
 </style>
-<section id="bil" class="in"><h2>Euer Jahr</h2>
+<section id="bil" class="in"><h2 id="jahr">Euer Jahr</h2>
 <div id="duo"><div class="a"><p class="n" id="na1"></p><p class="num" id="sa"></p><p id="ta"></p></div><div class="b"><p class="n" id="nb1"></p><p class="num" id="sb"></p><p id="tb"></p></div></div>
 <button id="offen" hidden></button></section>
 <section id="kal" class="in"><div class="card"><h2>Kalender</h2>
@@ -121,12 +122,13 @@ input{font-size:16px;background:var(--card);border:1.5px solid var(--line);paddi
 <div class="nav"><button id="mprev" aria-label="Monat zurück">‹</button><p id="mon"></p><button id="mnext" aria-label="Monat vor">›</button></div>
 <div id="tage"></div></div></section>
 <section id="namen" class="in"><details><summary>Namen ändern</summary>
-<form id="nf"><label>Blau<input id="ina" maxlength="20" autocomplete="off"></label><label>Grün<input id="inb" maxlength="20" autocomplete="off"></label><button>Namen speichern</button></form></details>
-<button id="teilen">Link an die zweite Person schicken</button><p id="tm" class="hint" role="status"></p></section></main></div>
+<form id="nf"><label id="la">Blau<input id="ina" maxlength="20" autocomplete="off"></label><label><span id="lb">Grün</span><input id="inb" maxlength="20" autocomplete="off"></label><button>Namen speichern</button></form></details>
+<button id="teilen">Link an die zweite Person schicken</button><p id="tm" class="hint" role="status">Über diesen Link sieht sie nur ihren eigenen Stand.</p></section></main></div>
 
 <script>
 {
-const $=i=>document.getElementById(i),P=['a','b'],fmt=n=>n.toLocaleString('de-DE');
+let P=['a','b'],nurB=false; // nurB: Ansicht der zweiten Person, sieht nur sich selbst
+const $=i=>document.getElementById(i),fmt=n=>n.toLocaleString('de-DE');
 const doy=()=>{const t=new Date();return Math.max(0,Math.min(365,Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-Date.UTC(2027,0,1))/864e5)+1))};
 const tage=()=>{const t=new Date();return Math.round((Date.UTC(2027,0,1)-Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()))/864e5)};
 const goal=d=>d||10; // Tag 0 = Probetag vor dem Start
@@ -136,10 +138,13 @@ if(!P.includes(me))me=null;
 const data={a:{},b:{}},pend={},ready={a:false,b:false},timer={},busy={},undo=[];
 let names={a:'Person 1',b:'Person 2'},nReady=false,nDirty=false,failed=false,msg='Stände werden geladen …';
 const REGELN="{\n  \"rules\": {\n    \"raum\": {\n      \"$code\": {\n        \".read\": \"$code.length >= 20\",\n        \"stand\": {\n          \"$p\": {\n            \"$tag\": {\n              \".write\": \"$code.length >= 20 && ($p === 'a' || $p === 'b') && $tag.matches(/^t[0-9]{1,3}$/) && newData.exists()\",\n              \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999\"\n            }\n          }\n        },\n        \"namen\": {\n          \"$p\": {\n            \".write\": \"$code.length >= 20 && ($p === 'a' || $p === 'b') && newData.exists()\",\n            \".validate\": \"newData.isString() && newData.val().length <= 20\"\n          }\n        }\n      }\n    }\n  }\n}\n";
-let base='',src=null;const hash=/^#([a-z0-9.-]+\.(?:firebasedatabase\.app|firebaseio\.com))~([A-Za-z0-9]{20,})$/;
+const raum={},src={};let host='';
+// Die zweite Person hat einen eigenen Raum. Sein Code ist aus dem Hauptcode berechnet, zurückrechnen geht nicht.
+const codeB=async c=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('b:'+c)))].slice(0,16).map(x=>x.toString(16).padStart(2,'0')).join('');
+const hash=/^#([a-z0-9.-]+\.(?:firebasedatabase\.app|firebaseio\.com))~([A-Za-z0-9]{20,})(~b)?$/;
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
-const req=async(path,v)=>{const x=await fetch(base+path+'.json',v===undefined?{signal:AbortSignal.timeout(15000)}:{method:'PUT',body:JSON.stringify(v),signal:AbortSignal.timeout(15000)});if(!x.ok)throw{status:x.status};return x.json()};
-const merken=()=>ls('ls-offen',JSON.stringify(pend));
+const req=async(p,path,v)=>{const x=await fetch(raum[p]+path+'.json',v===undefined?{signal:AbortSignal.timeout(15000)}:{method:'PUT',body:JSON.stringify(v),signal:AbortSignal.timeout(15000)});if(!x.ok)throw{status:x.status};return x.json()};
+const merken=()=>ls(nurB?'ls-offen-b':'ls-offen',JSON.stringify(pend));
 const val=(p,d)=>pend[p+d]??data[p][d]??0;
 const say=t=>{msg=t;$('status').textContent=t};
 
@@ -162,7 +167,7 @@ function render(){
   document.querySelectorAll('#ctl button,#stand').forEach(b=>b.disabled=off);
   $('voll').disabled=off||v>=g;$('undo').disabled=!undo.length;$('stand').placeholder='Stand, jetzt '+v}
  const A=stats('a'),B=stats('b');
- for(const [p,s] of [['a',A],['b',B]]){$('s'+p).textContent=fmt(s.sum);$('t'+p).textContent=today?`${s.ok} von ${today} ${today===1?'Tag':'Tagen'} geschafft`:'Start am 1. Januar'}
+ for(const [p,s] of P.map(p=>[p,p==='a'?A:B])){$('s'+p).textContent=fmt(s.sum);$('t'+p).textContent=today?`${s.ok} von ${today} ${today===1?'Tag':'Tagen'} geschafft`:'Start am 1. Januar'}
  const S=me==='b'?B:A;$('offen').hidden=!me||!ready[me]||!S.first;$('offen').textContent=`Tag ${S.first} nachholen`;$('offen').dataset.d=S.first;
  cal();
 }
@@ -174,7 +179,7 @@ function cal(){
  let h=['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>`<span>${x}</span>`).join('')+'<i></i>'.repeat(off);
  const d0=Math.round((Date.UTC(2027,month,1)-Date.UTC(2027,0,1))/864e5);
  for(let i=1;i<=n;i++){const d=d0+i;const v=P.map(p=>val(p,d)),t=v.map((x,i)=>x>=d?'ok':x?'part':'no');
-  h+=`<button data-day="${d}" class="${d===day?'sel':''} ${d===today?'heute':''} ${d>today?'fut':''}" aria-label="${i}. ${$('mon').textContent}, Ziel ${d}, Blau ${v[0]}, Grün ${v[1]}">${d}<span class="dots">${d>today?'':t.map((c,i)=>`<i class="${P[i]} ${c}"></i>`).join('')}</span></button>`}
+  h+=`<button data-day="${d}" class="${d===day?'sel':''} ${d===today?'heute':''} ${d>today?'fut':''}" aria-label="${i}. ${$('mon').textContent}, Ziel ${d}, ${P.map((p,i)=>(p==='a'?'Blau ':'Grün ')+v[i]).join(', ')}">${d}<span class="dots">${d>today?'':t.map((c,i)=>`<i class="${P[i]} ${c}"></i>`).join('')}</span></button>`}
  $('tage').innerHTML=h;if(f)document.querySelector(`[data-day="${f}"]`)?.focus({preventScroll:true});
 }
 function go(d){day=d;if(d)month=new Date(2027,0,d).getMonth();$('stand').value='';render()}
@@ -186,7 +191,7 @@ function put(p,d,n,rec=true){
 }
 async function save(p,d,again){
  const k=p+d;clearTimeout(timer[k]);if(busy[k]||pend[k]===undefined)return;busy[k]=true;const n=pend[k];
- try{await req(`/stand/${p}/t${d}`,n);data[p][d]=n;if(pend[k]===n)delete pend[k];merken();busy[k]=false;
+ try{await req(p,`/stand/${p}/t${d}`,n);data[p][d]=n;if(pend[k]===n)delete pend[k];merken();busy[k]=false;
   if(pend[k]!==undefined)return save(p,d);
   if(!Object.keys(pend).length){failed=false;$('nochmal').hidden=true;say('Gespeichert')}
  }catch(e){busy[k]=false;
@@ -196,7 +201,7 @@ async function save(p,d,again){
 }
 const flush=()=>{for(const p of P)for(let d=0;d<366;d++)if(pend[p+d]!==undefined)save(p,d)};
 
-for(const p of P){$('p'+p).onclick=()=>{me=p;$('stand').value='';try{localStorage.setItem('ls-ich',p)}catch{}render()}}
+for(const p of P){$('p'+p).onclick=()=>{me=p;$('stand').value='';if(!nurB)ls('ls-ich',p);render()}}
 $('prev').onclick=()=>go(day-1);$('next').onclick=()=>go(day+1);$('zurueck').onclick=()=>go(today);
 $('plus').onclick=e=>{const n=+e.target.dataset?.n;if(n)put(me,day,val(me,day)+n)};
 $('form').onsubmit=e=>{e.preventDefault();const s=$('stand');if(s.value==='')return;put(me,day,+s.value);s.value=''};
@@ -208,46 +213,57 @@ $('mprev').onclick=()=>{month--;cal()};$('mnext').onclick=()=>{month++;cal()};
 $('tage').onclick=e=>{const b=e.target.closest('[data-day]');if(b){go(+b.dataset.day);scrollTo({top:0,behavior:'smooth'})}};
 $('nf').oninput=()=>nDirty=true;
 $('nf').onsubmit=async e=>{e.preventDefault();if(!nReady)return;const b=e.target.querySelector('button'),v={a:$('ina').value.trim()||names.a,b:$('inb').value.trim()||names.b};
- b.disabled=true;try{await Promise.all(P.map(p=>req('/namen/'+p,v[p])));names=v;nDirty=false;b.textContent='Gespeichert';setTimeout(()=>b.textContent='Namen speichern',1500);render()}catch{b.textContent='Nicht gespeichert, nochmal versuchen'}b.disabled=false};
+ b.disabled=true;try{await Promise.all(P.map(p=>req(p,'/namen/'+p,v[p])));names=v;nDirty=false;b.textContent='Gespeichert';setTimeout(()=>b.textContent='Namen speichern',1500);render()}catch{b.textContent='Nicht gespeichert, nochmal versuchen'}b.disabled=false};
 const tick=()=>{const t=doy();if(t!==today){const f=day===today;today=t;f?go(t):render()}else if(!today)render()};
 setInterval(tick,60000);
 document.addEventListener('visibilitychange',()=>document.hidden?flush():tick());addEventListener('pagehide',flush);
 
-const T={};
-function setze(pfad,v){const k=pfad.split('/').filter(Boolean);if(!k.length){for(const x in T)delete T[x];Object.assign(T,v||{});return}
- let o=T;for(const x of k.slice(0,-1))o=o[x]=o[x]&&typeof o[x]==='object'?o[x]:{};const l=k.at(-1);if(v===null)delete o[l];else o[l]=v}
-function uebernehmen(){for(const p of P){const m={};for(const [k,v] of Object.entries(T.stand?.[p]||{}))if(Number.isFinite(v))m[k.slice(1)]=v;data[p]=m;ready[p]=true;
-  const n=T.namen?.[p];if(typeof n==='string'&&n)names[p]=n.slice(0,20)}
- nReady=true;if(!nDirty){$('ina').value=names.a;$('inb').value=names.b}render()}
+const T={a:{},b:{}};
+function setze(p,pfad,v){const k=pfad.split('/').filter(Boolean);if(!k.length){T[p]=v||{};return}
+ let o=T[p];for(const x of k.slice(0,-1))o=o[x]=o[x]&&typeof o[x]==='object'?o[x]:{};const l=k.at(-1);if(v===null)delete o[l];else o[l]=v}
+function uebernehmen(p){const m={};for(const [k,v] of Object.entries(T[p].stand?.[p]||{}))if(Number.isFinite(v))m[k.slice(1)]=v;data[p]=m;ready[p]=true;
+ const n=T[p].namen?.[p];if(typeof n==='string'&&n)names[p]=n.slice(0,20);
+ nReady=P.every(x=>ready[x]);if(nReady&&!nDirty){$('ina').value=names.a;$('inb').value=names.b}render()}
+// Frühere Einträge der zweiten Person lagen im Hauptraum: einmalig in ihren eigenen Raum kopieren
+async function umziehen(){if(nurB)return;const alt=T.a.stand?.b||{},neu=T.b.stand?.b||{};
+ try{if(T.a.namen?.b&&!T.b.namen?.b)await req('b','/namen/b',T.a.namen.b);for(const k in alt)if(neu[k]===undefined)await req('b','/stand/b/'+k,alt[k])}catch{}}
+let umgezogen=false;
+function trennen(){for(const p in src){src[p].close();delete src[p]}}
 function verbinden(){
- src?.close();src=new EventSource(base+'.json');
- const slow=setTimeout(()=>say('Die Stände sind gerade nicht erreichbar. Es wird weiter versucht.'),10000);
- const ev=art=>e=>{const {path,data:v}=JSON.parse(e.data);if(art==='put')setze(path,v);else for(const k in v)setze(path+'/'+k,v[k]);
-  clearTimeout(slow);uebernehmen();if(Object.keys(pend).length)flush();else if(msg!=='Gespeichert')say('Ihr seht beide immer den aktuellen Stand.')};
- src.addEventListener('put',ev('put'));src.addEventListener('patch',ev('patch'));
- const zu=()=>{clearTimeout(slow);src.close();say('Kein Zugriff auf die Datenbank. Prüfe den Link und die Regeln.')};
- src.addEventListener('cancel',zu);src.onerror=()=>{if(src.readyState===2)zu()};
+ trennen();const slow=setTimeout(()=>say('Die Stände sind gerade nicht erreichbar. Es wird weiter versucht.'),10000);
+ for(const p of P){const q=src[p]=new EventSource(raum[p]+'.json');
+  const ev=art=>e=>{const {path,data:v}=JSON.parse(e.data);if(art==='put')setze(p,path,v);else for(const k in v)setze(p,path+'/'+k,v[k]);
+   uebernehmen(p);if(!nReady)return;clearTimeout(slow);if(!umgezogen){umgezogen=true;umziehen()}
+   if(Object.keys(pend).length)flush();else if(msg!=='Gespeichert')say(nurB?'Dein Stand ist aktuell.':'Beide Stände sind aktuell.')};
+  q.addEventListener('put',ev('put'));q.addEventListener('patch',ev('patch'));
+  const zu=()=>{clearTimeout(slow);q.close();say('Kein Zugriff auf die Datenbank. Prüfe den Link und die Regeln.')};
+  q.addEventListener('cancel',zu);q.onerror=()=>{if(q.readyState===2)zu()}}
 }
-addEventListener('online',()=>{if(src)verbinden()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&src?.readyState===2)verbinden()});
-$('teilen').onclick=async()=>{const url=location.href;try{if(navigator.share)return await navigator.share({title:'Liegestütze 2027',url});await navigator.clipboard.writeText(url);$('tm').textContent='Link kopiert.'}catch(e){if(e?.name!=='AbortError')$('tm').textContent=url}};
+addEventListener('online',()=>{if(Object.keys(src).length)verbinden()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Object.values(src).some(q=>q.readyState===2))verbinden()});
+let linkB='';
+$('teilen').onclick=async()=>{const url=linkB;try{if(navigator.share)return await navigator.share({title:'Liegestütze 2027',url});await navigator.clipboard.writeText(url);$('tm').textContent='Link kopiert.'}catch(e){if(e?.name!=='AbortError')$('tm').textContent=url}};
 $('rk').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(REGELN);b.textContent='Kopiert'}catch{b.textContent='Kopieren ging nicht'}};
 $('sf').onsubmit=async e=>{e.preventDefault();const sm=$('sm'),b=e.target.querySelector('button');let h='';
  try{const u=$('surl').value.trim();h=new URL(/^https?:/.test(u)?u:'https://'+u).hostname}catch{}
  const code=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('');
  if(!hash.test(`#${h}~${code}`))return sm.textContent='Das ist keine Adresse einer Realtime Database. Sie endet auf firebasedatabase.app oder firebaseio.com.';
- b.disabled=true;sm.textContent='Wird geprüft …';base=`https://${h}/raum/${code}`;
- try{await req('/namen/a',$('s1').value.trim()||'Person 1');await req('/namen/b',$('s2').value.trim()||'Person 2');location.hash=`${h}~${code}`}
+ b.disabled=true;sm.textContent='Wird geprüft …';raum.a=`https://${h}/raum/${code}`;raum.b=`https://${h}/raum/${await codeB(code)}`;
+ try{await req('a','/namen/a',$('s1').value.trim()||'Person 1');await req('b','/namen/b',$('s2').value.trim()||'Person 2');location.hash=`${h}~${code}`}
  catch(x){sm.textContent=x?.status===401||x?.status===403?'Die Datenbank antwortet, aber die Regeln fehlen noch. Füge sie ein und tippe auf „Veröffentlichen“.':'Die Datenbank ist nicht erreichbar. Prüfe die Adresse.'}
  b.disabled=false};
-function start(){
+async function start(){
  let m=hash.exec(location.hash);
- if(!m){const alt=ls('ls-raum');if(alt&&hash.test(alt)&&!location.hash){history.replaceState(null,'',alt);m=hash.exec(alt)}}
- $('setup').hidden=!!m;$('app').hidden=!m;if(!m){src?.close();src=null;return}
- base=`https://${m[1]}/raum/${m[2]}`;
- // Noch nicht gesendete Einträge gehören immer zum zuletzt genutzten Raum
- if(ls('ls-raum')===location.hash)try{Object.assign(pend,JSON.parse(ls('ls-offen')||'{}'))}catch{}else{for(const k in pend)delete pend[k];merken()}
- ls('ls-raum',location.hash);ready.a=ready.b=nReady=false;render();verbinden();
+ if(!m&&!location.hash){const alt=ls('ls-raum')||ls('ls-raum-b');if(alt&&hash.test(alt)){history.replaceState(null,'',alt);m=hash.exec(alt)}}
+ trennen();$('setup').hidden=!!m;$('app').hidden=!m;if(!m)return;
+ host=m[1];nurB=!!m[3];P=nurB?['b']:['a','b'];$('app').className=nurB?'nurb':'';
+ $('jahr').textContent=nurB?'Dein Jahr':'Euer Jahr';$('lb').textContent=nurB?'Dein Name':'Grün';
+ const cb=nurB?m[2]:await codeB(m[2]);raum.a=nurB?'':`https://${host}/raum/${m[2]}`;raum.b=`https://${host}/raum/${cb}`;
+ linkB=location.origin+location.pathname+`#${host}~${cb}~b`;
+ if(nurB)me='b';else{me=ls('ls-ich');if(!P.includes(me))me=null}
+ const k=nurB?'ls-raum-b':'ls-raum';for(const x in pend)delete pend[x];
+ if(ls(k)===location.hash)try{Object.assign(pend,JSON.parse(ls(nurB?'ls-offen-b':'ls-offen')||'{}'))}catch{}else merken();
+ ls(k,location.hash);T.a={};T.b={};umgezogen=false;ready.a=ready.b=nReady=false;render();verbinden();
 }
 addEventListener('hashchange',start);start();
 }
