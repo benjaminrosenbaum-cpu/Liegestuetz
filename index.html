@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Liegestütze 2027</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-title" content="Liegestütze">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17140b);--ink:light-dark(#17130a,#f7f1de);--mat:light-dark(#ffd02e,#3b3000);--big:light-dark(#17130a,#ffd02e);--a:light-dark(#1f3fd6,#9db0ff);--b:light-dark(#cf2222,#ff9384);--on:light-dark(#fff,#17130a);--soft:light-dark(#f4f1e6,#262113);--mute:light-dark(#5d5645,#c0b79b);--line:light-dark(#d9d3c0,#4a4228)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h2,.num{font-weight:800;letter-spacing:-.02em;line-height:1.05}h2{font-size:32px}
+.in{max-width:760px;margin:auto;padding-inline:16px}
+button,input{font:inherit;color:inherit;min-height:44px;border-radius:8px}
+button{cursor:pointer;border:0;background:var(--soft);font-weight:700;padding:8px 12px}
+button:disabled{opacity:.4;cursor:default}
+input{font-size:16px;background:var(--bg);border:2px solid var(--line);padding:8px 12px;width:100%}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}.a{--c:var(--a)}.b{--c:var(--b)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#setup{padding-block:24px 48px}#setup h1{font-size:34px;line-height:1.05;margin-bottom:10px}
+#setup ol{padding-left:22px}#setup li{margin-bottom:10px}#setup form{display:grid;gap:12px}#setup label{font-weight:600}
+#setup button{background:light-dark(#1f3fd6,#9db0ff);color:var(--on)}#setup summary{font-size:18px}
+</style></head><body>
+
+<section id="setup" class="in" hidden>
+<h1>Liegestütze 2027</h1>
+<p>Hast du einen Link geschickt bekommen? Dann öffne die Seite genau über diesen Link.</p>
+<details id="ersteinr"><summary>Seite zum ersten Mal einrichten</summary>
+<ol><li>In Firebase eine Realtime Database anlegen, im gesperrten Modus.</li>
+<li>Dort unter „Regeln“ alles löschen, diese Regeln einfügen und veröffentlichen.<br><button id="rk" type="button">Regeln kopieren</button></li>
+<li>Die Adresse der Datenbank hier eintragen.</li></ol>
+<form id="sf"><label>Adresse der Datenbank<input id="surl" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://….firebasedatabase.app" required></label>
+<label>Dein Name<input id="s1" maxlength="20" required></label><label>Name der zweiten Person<input id="s2" maxlength="20" required></label>
+<button>Einrichten</button><p id="sm" role="status"></p></form></details></section>
+<div id="app" hidden>
+
+<style>
+#top{background:var(--mat);padding-block:14px 0}
+#top h1{font-size:17px;font-weight:700}
+.nav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center;margin-top:6px}
+.nav button{background:none;padding:0;font-size:28px;line-height:1}
+#datum{font-weight:600}
+#ziel{font-size:clamp(120px,38vw,210px);line-height:.86;text-align:center;color:var(--big);margin-top:4px}
+#unter{text-align:center;font-weight:600;font-size:18px}
+#zurueck{display:block;margin:4px auto 0;background:none;text-decoration:underline}
+#wer{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+#wer button{background:none;border-radius:14px 14px 0 0;padding:4px 10px 12px;text-align:left;font-weight:600}
+#wer button[aria-pressed=true]{background:var(--bg)}
+#wer svg{display:block;width:100%;height:auto;color:var(--c)}
+#wer .b svg{transform:scaleX(-1)}
+#wer .n{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wer .num{font-size:34px;color:var(--c)}#wer small{font-size:16px}
+.bar{display:block;height:10px;border-radius:5px;background:color-mix(in srgb,var(--c) 22%,transparent);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--c);transition:width .3s}
+</style>
+<header id="top"><div class="in">
+<h1>Liegestütze 2027</h1>
+<div class="nav"><button id="prev" aria-label="Tag zurück">‹</button><p id="datum"></p><button id="next" aria-label="Tag vor">›</button></div>
+<p id="ziel" class="num"></p><p id="unter"></p>
+<button id="zurueck" hidden>Zu heute</button>
+<div id="wer">
+<button class="a" id="pa" aria-pressed="false"><svg viewBox="0 0 200 92" aria-hidden="true"></svg><span class="n"></span><span class="num"></span><span class="bar"><i></i></span></button>
+<button class="b" id="pb" aria-pressed="false"><svg viewBox="0 0 200 92" aria-hidden="true"></svg><span class="n"></span><span class="num"></span><span class="bar"><i></i></span></button>
+</div></div></header>
+
+<style>
+#ein{padding-block:18px 32px}
+#frage{font-size:18px;font-weight:600}
+#plus{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#plus button{background:var(--c);color:var(--on);font-size:22px;min-height:60px}
+#form{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
+#voll{width:100%;margin-top:8px;min-height:52px}
+.fuss{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px}
+#undo{background:none;padding-inline:0;text-decoration:underline;font-weight:600}#undo:disabled{visibility:hidden}
+#status{color:var(--mute);font-size:15px;min-height:23px}
+</style>
+<main><section id="ein" class="in">
+<p id="frage">Wer bist du? Tippe oben auf deinen Namen.</p>
+<div id="ctl" hidden>
+<div id="plus"><button data-n="1">+1</button><button data-n="5">+5</button><button data-n="10">+10</button><button data-n="25">+25</button></div>
+<form id="form"><input id="stand" aria-label="Stand für diesen Tag" type="number" inputmode="numeric" min="0" max="9999" step="1" autocomplete="off"><button>Speichern</button></form>
+<button id="voll">Alles geschafft</button>
+</div>
+<div class="fuss"><p id="status" role="status">Stände werden geladen …</p><button id="undo" disabled>Rückgängig</button></div>
+<button id="nochmal" hidden>Nochmal speichern</button>
+</section>
+
+<style>
+#bil h2{margin-bottom:12px}
+#duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#duo div{background:var(--c);color:var(--on);border-radius:18px;padding:16px}
+#duo p{font-weight:600}#duo .n{font-weight:700;overflow-wrap:anywhere}
+#duo .num{font-size:clamp(48px,16vw,84px);margin-block:6px 2px}
+#bil button{width:100%;margin-top:10px}
+#kal{padding-block:32px}
+#kal .nav{margin-block:8px}
+#mon{font-weight:700;font-size:18px}
+#tage{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+#tage span{font-size:13px;color:var(--mute)}
+#tage button{background:none;padding:6px 0;min-height:48px;font-weight:600;line-height:1.2;border-radius:12px}
+#tage button.fut{color:var(--mute);font-weight:400}
+#tage button.heute{background:var(--mat);font-weight:700}#tage button.sel{box-shadow:inset 0 0 0 2px var(--ink)}
+#tage .dots{display:flex;justify-content:center;gap:4px;height:9px;margin-top:4px}
+#tage .dots i{width:9px;height:9px;border-radius:50%;border:2px solid var(--c)}#tage .dots .ok{background:var(--c)}#tage .dots .no{border-color:var(--line)}
+.hint{color:var(--mute);font-size:15px}
+#namen{padding-block:0 48px}#teilen{width:100%;margin-top:12px}#tm{overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600;padding-block:10px}
+#nf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#nf button{grid-column:1/-1}#nf label{font-weight:600}
+</style>
+<section id="bil" class="in"><h2>Zusammen im Jahr</h2>
+<div id="duo"><div class="a"><p class="n" id="na1"></p><p class="num" id="sa"></p><p id="ta"></p></div><div class="b"><p class="n" id="nb1"></p><p class="num" id="sb"></p><p id="tb"></p></div></div>
+<button id="offen" hidden></button></section>
+<section id="kal" class="in"><h2>Kalender</h2>
+<p class="hint">Voller Punkt heißt geschafft. Zum Nachtragen auf den Tag tippen.</p>
+<div class="nav"><button id="mprev" aria-label="Monat zurück">‹</button><p id="mon"></p><button id="mnext" aria-label="Monat vor">›</button></div>
+<div id="tage"></div></section>
+<section id="namen" class="in"><details><summary>Namen ändern</summary>
+<form id="nf"><label>Blau<input id="ina" maxlength="20" autocomplete="off"></label><label>Rot<input id="inb" maxlength="20" autocomplete="off"></label><button>Namen speichern</button></form></details>
+<button id="teilen">Link an die zweite Person schicken</button><p id="tm" class="hint" role="status"></p></section></main></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),P=['a','b'],fmt=n=>n.toLocaleString('de-DE');
+const doy=()=>{const t=new Date();return Math.max(0,Math.min(365,Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-Date.UTC(2027,0,1))/864e5)+1))};
+const tage=()=>{const t=new Date();return Math.round((Date.UTC(2027,0,1)-Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()))/864e5)};
+const goal=d=>d||10; // Tag 0 = Probetag vor dem Start
+let today=doy(),day=today,month=Math.max(0,new Date(2027,0,today||1).getMonth());
+let me=null;try{me=localStorage.getItem('ls-ich')}catch{}
+if(!P.includes(me))me=null;
+const data={a:{},b:{}},pend={},ready={a:false,b:false},timer={},busy={},undo=[];
+let names={a:'Person 1',b:'Person 2'},nReady=false,nDirty=false,failed=false,msg='Stände werden geladen …';
+const REGELN="{\n  \"rules\": {\n    \"raum\": {\n      \"$code\": {\n        \".read\": \"$code.length >= 20\",\n        \"stand\": {\n          \"$p\": {\n            \"$tag\": {\n              \".write\": \"$code.length >= 20 && ($p === 'a' || $p === 'b') && $tag.matches(/^t[0-9]{1,3}$/) && newData.exists()\",\n              \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999\"\n            }\n          }\n        },\n        \"namen\": {\n          \"$p\": {\n            \".write\": \"$code.length >= 20 && ($p === 'a' || $p === 'b') && newData.exists()\",\n            \".validate\": \"newData.isString() && newData.val().length <= 20\"\n          }\n        }\n      }\n    }\n  }\n}\n";
+let base='',src=null;const hash=/^#([a-z0-9.-]+\.(?:firebasedatabase\.app|firebaseio\.com))~([A-Za-z0-9]{20,})$/;
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
+const req=async(path,v)=>{const x=await fetch(base+path+'.json',v===undefined?{signal:AbortSignal.timeout(15000)}:{method:'PUT',body:JSON.stringify(v),signal:AbortSignal.timeout(15000)});if(!x.ok)throw{status:x.status};return x.json()};
+const merken=()=>ls('ls-offen',JSON.stringify(pend));
+const val=(p,d)=>pend[p+d]??data[p][d]??0;
+const say=t=>{msg=t;$('status').textContent=t};
+
+// Figuren: q=0 oben, q=1 unten
+const fig=(p,q)=>{const sy=30+q*32,hx=48,hy=82,dx=hx-52,dy=hy-sy,L=Math.hypot(dx,dy),h=Math.sqrt(Math.max(0,27*27-L*L/4));
+ const ex=(52+hx)/2+h*dy/L,ey=(sy+hy)/2-h*dx/L,s='fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
+ $('p'+p).querySelector('svg').innerHTML=`<path d="M4 88H196" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path d="M52 ${sy}L${ex} ${ey}L${hx} ${hy}H38" ${s} stroke-width="9"/><path d="M54 ${sy+3}L112 ${sy+(78-sy)*.42}" ${s} stroke-width="19"/><path d="M112 ${sy+(78-sy)*.42}L178 76" ${s} stroke-width="13"/><path d="M179 74L185 82" ${s} stroke-width="9"/><circle cx="30" cy="${sy-8}" r="13" fill="currentColor"/>`};
+const run={};
+const pump=(p,n)=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;cancelAnimationFrame(run[p]);const r=Math.min(3,Math.max(1,Math.ceil(n/5))),t0=performance.now();
+ const f=t=>{const x=Math.max(0,t-t0)/480;if(x>=r)return fig(p,0);fig(p,(1-Math.cos(x*2*Math.PI))/2);run[p]=requestAnimationFrame(f)};run[p]=requestAnimationFrame(f)};
+
+const stats=p=>{let sum=0,ok=0,open=0,first=0,ser=0;for(let d=1;d<=today;d++){const v=val(p,d);sum+=v;if(v>=d)ok++;else if(d<today){open+=d-v;first=first||d}}
+ for(let d=today;d>0;d--){if(val(p,d)>=d)ser++;else if(d<today)break}return{sum,ok,open,first,ser}};
+
+function render(){
+ const g=goal(day),dt=new Date(2027,0,day),fut=day>today;
+ $('datum').textContent=day?`Tag ${day}, ${dt.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long'})}`:'Probetag vor dem Start';
+ $('ziel').textContent=g;
+ const w=tage();
+ $('unter').textContent=!day?(w===1?'Morgen geht es los':`Noch ${w} Tage bis Tag 1`):fut?'Dieser Tag kommt noch':(g===1?'Liegestütz':'Liegestütze')+(day===today?' heute':' an diesem Tag');
+ $('prev').disabled=day<=(today?1:0);$('next').disabled=day>=365;$('zurueck').hidden=day===today;
+ $('zurueck').textContent=today?'Zu heute':'Zum Probetag';
+ for(const p of P){const e=$('p'+p),v=val(p,day);e.querySelector('.n').textContent=names[p];
+  const m=e.querySelector('.num');m.textContent=fmt(v);const s=document.createElement('small');s.textContent=' / '+g;m.append(s);
+  e.querySelector('i').style.width=Math.min(100,v/g*100)+'%';e.setAttribute('aria-pressed',me===p);$('n'+p+'1').textContent=names[p]}
+ $('frage').hidden=!!me;$('ctl').hidden=!me;
+ if(me){$('ctl').className=me;const v=val(me,day),off=!ready[me]||fut;
+  document.querySelectorAll('#ctl button,#stand').forEach(b=>b.disabled=off);
+  $('voll').disabled=off||v>=g;$('undo').disabled=!undo.length;$('stand').placeholder='Stand, jetzt '+v}
+ const A=stats('a'),B=stats('b');
+ for(const [p,s] of [['a',A],['b',B]]){$('s'+p).textContent=fmt(s.sum);$('t'+p).textContent=today?`${s.ok} von ${today} ${today===1?'Tag':'Tagen'} geschafft`:'Start am 1. Januar'}
+ const S=me==='b'?B:A;$('offen').hidden=!me||!ready[me]||!S.first;$('offen').textContent=`Tag ${S.first} nachholen`;$('offen').dataset.d=S.first;
+ cal();
+}
+function cal(){
+ const f=document.activeElement?.dataset?.day;
+ const n=new Date(2027,month+1,0).getDate(),off=(new Date(2027,month,1).getDay()+6)%7;
+ $('mon').textContent=new Date(2027,month,1).toLocaleDateString('de-DE',{month:'long'});
+ $('mprev').disabled=month<1;$('mnext').disabled=month>10;
+ let h=['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>`<span>${x}</span>`).join('')+'<i></i>'.repeat(off);
+ const d0=Math.round((Date.UTC(2027,month,1)-Date.UTC(2027,0,1))/864e5);
+ for(let i=1;i<=n;i++){const d=d0+i;const v=P.map(p=>val(p,d)),t=v.map((x,i)=>x>=d?'ok':x?'part':'no');
+  h+=`<button data-day="${d}" class="${d===day?'sel':''} ${d===today?'heute':''} ${d>today?'fut':''}" aria-label="${i}. ${$('mon').textContent}, Ziel ${d}, Blau ${v[0]}, Rot ${v[1]}">${d}<span class="dots">${d>today?'':t.map((c,i)=>`<i class="${P[i]} ${c}"></i>`).join('')}</span></button>`}
+ $('tage').innerHTML=h;if(f)document.querySelector(`[data-day="${f}"]`)?.focus({preventScroll:true});
+}
+function go(d){day=d;if(d)month=new Date(2027,0,d).getMonth();$('stand').value='';render()}
+
+function put(p,d,n,rec=true){
+ if(!ready[p])return;n=Math.max(0,Math.min(9999,Math.round(n)));const old=val(p,d);if(n===old)return;
+ if(rec)undo.push([p,d,old]);pend[p+d]=n;merken();if(n>old&&d===day)pump(p,n-old);
+ say('Wird gespeichert …');clearTimeout(timer[p+d]);timer[p+d]=setTimeout(()=>save(p,d),500);render();
+}
+async function save(p,d,again){
+ const k=p+d;clearTimeout(timer[k]);if(busy[k]||pend[k]===undefined)return;busy[k]=true;const n=pend[k];
+ try{await req(`/stand/${p}/t${d}`,n);data[p][d]=n;if(pend[k]===n)delete pend[k];merken();busy[k]=false;
+  if(pend[k]!==undefined)return save(p,d);
+  if(!Object.keys(pend).length){failed=false;$('nochmal').hidden=true;say('Gespeichert')}
+ }catch(e){busy[k]=false;
+  if(!e?.status&&!again)return setTimeout(()=>save(p,d,true),900+Math.random()*900);
+  failed=true;$('nochmal').hidden=false;
+  say(e?.status===401||e?.status===403?'Nicht gespeichert: Die Regeln der Datenbank erlauben es nicht.':'Noch nicht gespeichert. Der Stand ist auf diesem Handy gemerkt und wird nachgeholt.')}
+}
+const flush=()=>{for(const p of P)for(let d=0;d<366;d++)if(pend[p+d]!==undefined)save(p,d)};
+
+for(const p of P){fig(p,0);$('p'+p).onclick=()=>{me=p;$('stand').value='';try{localStorage.setItem('ls-ich',p)}catch{}render()}}
+$('prev').onclick=()=>go(day-1);$('next').onclick=()=>go(day+1);$('zurueck').onclick=()=>go(today);
+$('plus').onclick=e=>{const n=+e.target.dataset?.n;if(n)put(me,day,val(me,day)+n)};
+$('form').onsubmit=e=>{e.preventDefault();const s=$('stand');if(s.value==='')return;put(me,day,+s.value);s.value=''};
+$('voll').onclick=()=>put(me,day,goal(day));
+$('undo').onclick=()=>{const u=undo.pop();if(u){if(u[1]!==day)go(u[1]);put(...u,false);render()}};
+$('nochmal').onclick=()=>{say('Wird gespeichert …');flush()};
+$('offen').onclick=e=>{go(+e.currentTarget.dataset.d);scrollTo({top:0,behavior:'smooth'})};
+$('mprev').onclick=()=>{month--;cal()};$('mnext').onclick=()=>{month++;cal()};
+$('tage').onclick=e=>{const b=e.target.closest('[data-day]');if(b){go(+b.dataset.day);scrollTo({top:0,behavior:'smooth'})}};
+$('nf').oninput=()=>nDirty=true;
+$('nf').onsubmit=async e=>{e.preventDefault();if(!nReady)return;const b=e.target.querySelector('button'),v={a:$('ina').value.trim()||names.a,b:$('inb').value.trim()||names.b};
+ b.disabled=true;try{await Promise.all(P.map(p=>req('/namen/'+p,v[p])));names=v;nDirty=false;b.textContent='Gespeichert';setTimeout(()=>b.textContent='Namen speichern',1500);render()}catch{b.textContent='Nicht gespeichert, nochmal versuchen'}b.disabled=false};
+const tick=()=>{const t=doy();if(t!==today){const f=day===today;today=t;f?go(t):render()}else if(!today)render()};
+setInterval(tick,60000);
+document.addEventListener('visibilitychange',()=>document.hidden?flush():tick());addEventListener('pagehide',flush);
+
+const T={};
+function setze(pfad,v){const k=pfad.split('/').filter(Boolean);if(!k.length){for(const x in T)delete T[x];Object.assign(T,v||{});return}
+ let o=T;for(const x of k.slice(0,-1))o=o[x]=o[x]&&typeof o[x]==='object'?o[x]:{};const l=k.at(-1);if(v===null)delete o[l];else o[l]=v}
+function uebernehmen(){for(const p of P){const m={};for(const [k,v] of Object.entries(T.stand?.[p]||{}))if(Number.isFinite(v))m[k.slice(1)]=v;data[p]=m;ready[p]=true;
+  const n=T.namen?.[p];if(typeof n==='string'&&n)names[p]=n.slice(0,20)}
+ nReady=true;if(!nDirty){$('ina').value=names.a;$('inb').value=names.b}render()}
+function verbinden(){
+ src?.close();src=new EventSource(base+'.json');
+ const slow=setTimeout(()=>say('Die Stände sind gerade nicht erreichbar. Es wird weiter versucht.'),10000);
+ const ev=art=>e=>{const {path,data:v}=JSON.parse(e.data);if(art==='put')setze(path,v);else for(const k in v)setze(path+'/'+k,v[k]);
+  clearTimeout(slow);uebernehmen();if(Object.keys(pend).length)flush();else if(msg!=='Gespeichert')say('Ihr seht beide immer den aktuellen Stand.')};
+ src.addEventListener('put',ev('put'));src.addEventListener('patch',ev('patch'));
+ const zu=()=>{clearTimeout(slow);src.close();say('Kein Zugriff auf die Datenbank. Prüfe den Link und die Regeln.')};
+ src.addEventListener('cancel',zu);src.onerror=()=>{if(src.readyState===2)zu()};
+}
+addEventListener('online',()=>{if(src)verbinden()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&src?.readyState===2)verbinden()});
+$('teilen').onclick=async()=>{const url=location.href;try{if(navigator.share)return await navigator.share({title:'Liegestütze 2027',url});await navigator.clipboard.writeText(url);$('tm').textContent='Link kopiert.'}catch(e){if(e?.name!=='AbortError')$('tm').textContent=url}};
+$('rk').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(REGELN);b.textContent='Kopiert'}catch{b.textContent='Kopieren ging nicht'}};
+$('sf').onsubmit=async e=>{e.preventDefault();const sm=$('sm'),b=e.target.querySelector('button');let h='';
+ try{const u=$('surl').value.trim();h=new URL(/^https?:/.test(u)?u:'https://'+u).hostname}catch{}
+ const code=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('');
+ if(!hash.test(`#${h}~${code}`))return sm.textContent='Das ist keine Adresse einer Realtime Database. Sie endet auf firebasedatabase.app oder firebaseio.com.';
+ b.disabled=true;sm.textContent='Wird geprüft …';base=`https://${h}/raum/${code}`;
+ try{await req('/namen/a',$('s1').value.trim()||'Person 1');await req('/namen/b',$('s2').value.trim()||'Person 2');location.hash=`${h}~${code}`}
+ catch(x){sm.textContent=x?.status===401||x?.status===403?'Die Datenbank antwortet, aber die Regeln fehlen noch. Füge sie ein und tippe auf „Veröffentlichen“.':'Die Datenbank ist nicht erreichbar. Prüfe die Adresse.'}
+ b.disabled=false};
+function start(){
+ let m=hash.exec(location.hash);
+ if(!m){const alt=ls('ls-raum');if(alt&&hash.test(alt)&&!location.hash){history.replaceState(null,'',alt);m=hash.exec(alt)}}
+ $('setup').hidden=!!m;$('app').hidden=!m;if(!m){src?.close();src=null;return}
+ base=`https://${m[1]}/raum/${m[2]}`;
+ // Noch nicht gesendete Einträge gehören immer zum zuletzt genutzten Raum
+ if(ls('ls-raum')===location.hash)try{Object.assign(pend,JSON.parse(ls('ls-offen')||'{}'))}catch{}else{for(const k in pend)delete pend[k];merken()}
+ ls('ls-raum',location.hash);ready.a=ready.b=nReady=false;render();verbinden();
+}
+addEventListener('hashchange',start);start();
+}
+</script></body></html>

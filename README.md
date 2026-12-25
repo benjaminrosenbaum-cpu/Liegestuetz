@@ -1,1 +1,8 @@
-# Liegestuetz
+# Liegestütze 2027
+
+Tag 1 = 1 Liegestütz, Tag 365 = 365. Zwei Personen tragen ihren Tagesstand ein, ohne Anmeldung.
+
+- `index.html`: die ganze App, läuft über GitHub Pages
+- `regeln.json`: Sicherheitsregeln für die Firebase Realtime Database
+
+Die Adresse der Datenbank und der geheime Raum-Code stehen nur im persönlichen Link (hinter dem `#`), nicht in diesem Projekt. Den Link deshalb nirgends veröffentlichen.

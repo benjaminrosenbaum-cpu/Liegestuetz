@@ -1,0 +1,23 @@
+{
+  "rules": {
+    "raum": {
+      "$code": {
+        ".read": "$code.length >= 20",
+        "stand": {
+          "$p": {
+            "$tag": {
+              ".write": "$code.length >= 20 && ($p === 'a' || $p === 'b') && $tag.matches(/^t[0-9]{1,3}$/) && newData.exists()",
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999"
+            }
+          }
+        },
+        "namen": {
+          "$p": {
+            ".write": "$code.length >= 20 && ($p === 'a' || $p === 'b') && newData.exists()",
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          }
+        }
+      }
+    }
+  }
+}
