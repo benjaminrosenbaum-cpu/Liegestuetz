@@ -35,7 +35,7 @@ input{font-size:16px;background:var(--card);border:1.5px solid var(--line);paddi
 <p>Hast du einen Link geschickt bekommen? Dann öffne die Seite genau über diesen Link.</p>
 <details id="ersteinr"><summary>Seite zum ersten Mal einrichten</summary>
 <ol><li>In Firebase eine Realtime Database anlegen, im gesperrten Modus.</li>
-<li>Dort unter „Regeln“ alles löschen, diese Regeln einfügen und veröffentlichen.<br><button id="rk" type="button">Regeln kopieren</button></li>
+<li>Dort unter „Regeln“ alles löschen, diese Regeln einfügen und veröffentlichen.<br><button class="rk" type="button">Regeln kopieren</button></li>
 <li>Die Adresse der Datenbank hier eintragen.</li></ol>
 <form id="sf"><label>Adresse der Datenbank<input id="surl" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://….firebasedatabase.app" required></label>
 <label>Dein Name<input id="s1" maxlength="20" required></label><label>Name der zweiten Person<input id="s2" maxlength="20" required></label>
@@ -76,6 +76,9 @@ input{font-size:16px;background:var(--card);border:1.5px solid var(--line);paddi
 <style>
 #ein{padding-block:16px 32px}
 #frage{font-size:17px;text-align:center;color:var(--mute);margin-bottom:8px}
+.box{margin-bottom:12px}.box p{margin-block:6px 12px}.box .rk{width:100%;background:var(--af);color:var(--at)}
+.an{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-block:12px}.an+.an{border-top:1px solid var(--line)}.an p{grid-column:1/-1;margin:0}.an b{color:var(--t)}.an button:last-child{background:var(--f);color:var(--t)}
+#hin{color:var(--mute);margin-bottom:10px}#weg{width:100%;margin-top:8px}
 #plus{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 #plus button{background:var(--f);color:var(--t);font-size:20px;min-height:58px}
 #form{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
@@ -85,10 +88,14 @@ input{font-size:16px;background:var(--card);border:1.5px solid var(--line);paddi
 #status{color:var(--mute);font-size:15px;min-height:23px}
 </style>
 <main><section id="ein" class="in">
+<div id="regeln" class="card box" hidden><h2>Neue Regeln nötig</h2><p>Damit die anderen vergangene Tage nur noch beantragen können, braucht deine Datenbank einmal neue Regeln. Kopiere sie, ersetze damit in Firebase unter „Realtime Database“, „Regeln“ den ganzen Text und tippe auf „Veröffentlichen“.</p><button class="rk" type="button">Regeln kopieren</button></div>
+<div id="antraege" class="card box" hidden><h2>Anträge</h2><div id="al"></div></div>
 <p id="frage">Wer bist du? Tippe oben auf deinen Namen.</p>
 <div id="ctl" class="card" hidden>
+<p id="hin" hidden></p>
 <div id="plus"><button data-n="1">+1</button><button data-n="5">+5</button><button data-n="10">+10</button><button data-n="25">+25</button></div>
-<form id="form"><input id="stand" aria-label="Stand für diesen Tag" type="number" inputmode="numeric" min="0" max="9999" step="1" autocomplete="off"><button>Speichern</button></form>
+<form id="form"><input id="stand" aria-label="Stand für diesen Tag" type="number" inputmode="numeric" min="0" max="9999" step="1" autocomplete="off"><button id="sp">Speichern</button></form>
+<button id="weg" type="button" hidden>Antrag zurückziehen</button>
 <button id="voll">Alles geschafft</button>
 </div>
 <div class="fuss"><p id="status" role="status">Stände werden geladen …</p><button id="undo" disabled>Rückgängig</button></div>
@@ -142,8 +149,8 @@ let me=null;try{me=localStorage.getItem('ls-ich')}catch{}
 if(!P.includes(me))me=null;
 const data={a:{},b:{},c:{}},pend={},ready={a:false,b:false,c:false},timer={},busy={},undo=[];
 let names={a:'Person 1',b:'Person 2',c:''},nReady=false,nDirty=false,failed=false,msg='Stände werden geladen …';
-const REGELN="{\n  \"rules\": {\n    \"raum\": {\n      \"$code\": {\n        \".read\": \"$code.length >= 20\",\n        \"stand\": {\n          \"$p\": {\n            \"$tag\": {\n              \".write\": \"$code.length >= 20 && ($p === 'a' || $p === 'b') && $tag.matches(/^t[0-9]{1,3}$/) && newData.exists()\",\n              \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999\"\n            }\n          }\n        },\n        \"namen\": {\n          \"$p\": {\n            \".write\": \"$code.length >= 20 && ($p === 'a' || $p === 'b') && newData.exists()\",\n            \".validate\": \"newData.isString() && newData.val().length <= 20\"\n          }\n        }\n      }\n    }\n  }\n}\n";
-const raum={},src={};let host='';
+const REGELN="{\n  \"rules\": {\n    \"chef\": {\n      \"$code\": {\n        \".write\": \"$code.length >= 20 && newData.isString() && newData.val().length >= 20 && newData.val() !== $code && (!data.exists() || data.val() === newData.val())\"\n      }\n    },\n    \"raum\": {\n      \"$code\": {\n        \".read\": \"$code.length >= 20\",\n        \"stand\": {\n          \"$p\": {\n            \"$tag\": {\n              \".write\": \"$code.length >= 20 && ($p === 'a' || $p === 'b') && $tag.matches(/^t[0-9]{1,3}$/) && newData.exists() && (!root.child('chef/' + $code).exists() || now < root.child('raum/' + root.child('chef/' + $code).val() + '/plan/' + $tag).val() || newData.val() === root.child('raum/' + root.child('chef/' + $code).val() + '/freigabe/' + $code + '/' + $tag).val())\",\n              \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999\"\n            }\n          }\n        },\n        \"namen\": {\n          \"$p\": {\n            \".write\": \"$code.length >= 20 && ($p === 'a' || $p === 'b') && newData.exists()\",\n            \".validate\": \"newData.isString() && newData.val().length <= 20\"\n          }\n        },\n        \"antrag\": {\n          \"$tag\": {\n            \".write\": \"$code.length >= 20 && $tag.matches(/^t[0-9]{1,3}$/)\",\n            \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999\"\n          }\n        },\n        \"abgelehnt\": {\n          \"$tag\": {\n            \".write\": \"$code.length >= 20 && $tag.matches(/^t[0-9]{1,3}$/)\",\n            \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999\"\n          }\n        },\n        \"plan\": {\n          \".write\": \"$code.length >= 20 && !root.child('chef/' + $code).exists() && newData.exists()\",\n          \"$tag\": {\n            \".validate\": \"$tag.matches(/^t[0-9]{1,3}$/) && newData.isNumber()\"\n          }\n        },\n        \"freigabe\": {\n          \"$ziel\": {\n            \"$tag\": {\n              \".write\": \"$code.length >= 20 && !root.child('chef/' + $code).exists() && $tag.matches(/^t[0-9]{1,3}$/) && newData.exists()\",\n              \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999\"\n            }\n          }\n        }\n      }\n    }\n  }\n}\n";
+const raum={},src={},code={};let regelnOk=true;let host='';
 // Jeder Mitmacher hat einen eigenen Raum. Dessen Code ist aus dem Hauptcode berechnet, zurückrechnen geht nicht.
 const codeFuer=async(p,c)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p+':'+c)))].slice(0,16).map(x=>x.toString(16).padStart(2,'0')).join('');
 const hash=/^#([a-z0-9.-]+\.(?:firebasedatabase\.app|firebaseio\.com))~([A-Za-z0-9]{20,})(~[bc])?$/;
@@ -155,6 +162,28 @@ const say=t=>{msg=t;$('status').textContent=t};
 
 const stats=p=>{let sum=0,ok=0,open=0,first=0,ser=0;for(let d=1;d<=today;d++){const v=val(p,d);sum+=v;if(v>=d)ok++;else if(d<today){open+=d-v;first=first||d}}
  for(let d=today;d>0;d--){if(val(p,d)>=d)ser++;else if(d<today)break}return{sum,ok,open,first,ser}};
+
+const antrag=(p,d)=>T[p].antrag?.['t'+d];
+// Mitmacher: vergangene Tage nur als Antrag
+async function beantragen(d,n){n=Math.max(0,Math.min(9999,Math.round(n)));if(n===val(nur,d))return say('Das ist schon dein Stand.');
+ say('Antrag wird gesendet …');try{await req(nur,'/antrag/t'+d,n);if(T[nur].abgelehnt?.['t'+d]!==undefined)await req(nur,'/abgelehnt/t'+d,null);say('Antrag gesendet. Er zählt, sobald er freigegeben ist.')}
+ catch(e){say(e?.status===401||e?.status===403?'Der Antrag ging nicht durch. Der Admin muss erst die neuen Regeln einfügen.':'Der Antrag ging nicht durch. Prüfe deine Verbindung.')}}
+// Admin: Freigabe liegt im Hauptraum, an den die Mitmacher nicht herankommen
+const freigeben=(p,d,n)=>req('a',`/freigabe/${code[p]}/t${d}`,n);
+async function entscheiden(p,d,ja,b){const n=antrag(p,d);if(n===undefined)return;b.disabled=true;
+ try{if(ja){await freigeben(p,d,n);await req(p,`/stand/b/t${d}`,n)}else await req(p,'/abgelehnt/t'+d,n);await req(p,'/antrag/t'+d,null);say(ja?'Freigegeben':'Abgelehnt')}
+ catch{say('Das hat nicht geklappt. Versuche es nochmal.')}b.disabled=false}
+function antraege(){const l=[];if(!nur)for(const p of P)if(p!=='a')for(const k in T[p].antrag||{}){const d=+k.slice(1),n=T[p].antrag[k];if(Number.isInteger(d)&&Number.isFinite(n))l.push([p,d,n])}
+ l.sort((x,y)=>x[1]-y[1]);$('antraege').hidden=!l.length;const sig=JSON.stringify([l,names,l.map(([p,d])=>val(p,d))]);if($('al').dataset.sig===sig)return;$('al').dataset.sig=sig;
+ $('al').replaceChildren(...l.map(([p,d,n])=>{const x=document.createElement('div');x.className='an '+p;const t=document.createElement('p'),b=document.createElement('b');b.textContent=names[p];
+  t.append(b,`: Tag ${d} von ${val(p,d)} auf ${n} ändern`);const k=['Ablehnen','Freigeben'].map((w,i)=>{const q=document.createElement('button');q.textContent=w;q.onclick=()=>entscheiden(p,d,!!i,q);return q});x.append(t,...k);return x}))}
+// Admin meldet die Räume der Mitmacher an; klappt nur mit den aktuellen Regeln
+let meldet=false;
+async function anmelden(){if(nur||meldet)return;meldet=true;
+ try{if(Object.keys(T.a.plan||{}).length<366){const plan={};for(let d=0;d<366;d++)plan['t'+d]=new Date(2027,0,d+1,3).getTime();await req('a','/plan',plan)}
+  for(const p of ['b','c'])await req('chef','/'+code[p],code.a);regelnOk=true}
+ catch(e){if(e?.status===401||e?.status===403)regelnOk=false}
+ meldet=false;render()}
 
 function render(){
  const g=goal(day),dt=new Date(2027,0,day),fut=day>today;
@@ -172,10 +201,12 @@ function render(){
  $('frage').hidden=!!me;$('ctl').hidden=!me;
  if(me){$('ctl').className='card '+me;const v=val(me,day),off=!ready[me]||fut;
   document.querySelectorAll('#ctl button,#stand').forEach(b=>b.disabled=off);
-  $('voll').disabled=off||v>=g;$('undo').disabled=!undo.length;$('stand').placeholder='Stand, jetzt '+v}
+  $('voll').disabled=off||v>=g;
+  const zu=!!nur&&day<today,w=antrag(me,day),x=T[me].abgelehnt?.['t'+day];$('plus').hidden=$('voll').hidden=zu;$('hin').hidden=!zu;$('weg').hidden=!zu||w===undefined;$('sp').textContent=zu?'Beantragen':'Speichern';
+  $('hin').textContent=w!==undefined?`Beantragt: ${w}. Wartet auf Freigabe.`:x!==undefined?`Dein Antrag auf ${x} wurde abgelehnt.`:'Dieser Tag ist vorbei. Eine Änderung muss der Admin freigeben.';$('undo').disabled=!undo.some(u=>!nur||u[1]>=today);$('stand').placeholder='Stand, jetzt '+v}
  for(const [p,s] of P.map(p=>[p,stats(p)])){$('s'+p).textContent=fmt(s.sum);$('t'+p).textContent=today?`${s.ok} von ${today} ${today===1?'Tag':'Tagen'} geschafft`:'Start am 1. Januar'}
  const S=stats(me||'a');$('offen').hidden=!me||!ready[me]||!S.first;$('offen').textContent=`Tag ${S.first} nachholen`;$('offen').dataset.d=S.first;
- cal();
+ antraege();$('regeln').hidden=!!nur||regelnOk;cal();
 }
 function cal(){
  const f=document.activeElement?.dataset?.day;
@@ -191,16 +222,17 @@ function cal(){
 function go(d){day=d;if(d)month=new Date(2027,0,d).getMonth();$('stand').value='';render()}
 
 function put(p,d,n,rec=true){
- if(!ready[p])return;n=Math.max(0,Math.min(9999,Math.round(n)));const old=val(p,d);if(n===old)return;
+ if(!ready[p])return;if(nur&&d<today)return beantragen(d,n);n=Math.max(0,Math.min(9999,Math.round(n)));const old=val(p,d);if(n===old)return;
  if(rec)undo.push([p,d,old]);pend[p+d]=n;merken();
  say('Wird gespeichert …');clearTimeout(timer[p+d]);timer[p+d]=setTimeout(()=>save(p,d),500);render();
 }
 async function save(p,d,again){
  const k=p+d;clearTimeout(timer[k]);if(busy[k]||pend[k]===undefined)return;busy[k]=true;const n=pend[k];
- try{await req(p,`/stand/${platz(p)}/t${d}`,n);data[p][d]=n;if(pend[k]===n)delete pend[k];merken();busy[k]=false;
+ try{if(!nur&&p!=='a'&&d<today&&regelnOk)await freigeben(p,d,n);await req(p,`/stand/${platz(p)}/t${d}`,n);data[p][d]=n;if(pend[k]===n)delete pend[k];merken();busy[k]=false;
   if(pend[k]!==undefined)return save(p,d);
   if(!Object.keys(pend).length){failed=false;$('nochmal').hidden=true;say('Gespeichert')}
  }catch(e){busy[k]=false;
+  if(nur&&d<today&&(e?.status===401||e?.status===403)){delete pend[k];merken();render();return beantragen(d,n)}
   if(!e?.status&&!again)return setTimeout(()=>save(p,d,true),900+Math.random()*900);
   failed=true;$('nochmal').hidden=false;
   say(e?.status===401||e?.status===403?'Nicht gespeichert: Die Regeln der Datenbank erlauben es nicht.':'Noch nicht gespeichert. Der Stand ist auf diesem Handy gemerkt und wird nachgeholt.')}
@@ -212,6 +244,7 @@ $('prev').onclick=()=>go(day-1);$('next').onclick=()=>go(day+1);$('zurueck').onc
 $('plus').onclick=e=>{const n=+e.target.dataset?.n;if(n)put(me,day,val(me,day)+n)};
 $('form').onsubmit=e=>{e.preventDefault();const s=$('stand');if(s.value==='')return;put(me,day,+s.value);s.value=''};
 $('voll').onclick=()=>put(me,day,goal(day));
+$('weg').onclick=async()=>{try{await req(nur,'/antrag/t'+day,null);say('Antrag zurückgezogen')}catch{say('Das hat nicht geklappt. Versuche es nochmal.')}};
 $('undo').onclick=()=>{const u=undo.pop();if(u){if(u[1]!==day)go(u[1]);put(...u,false);render()}};
 $('nochmal').onclick=()=>{say('Wird gespeichert …');flush()};
 $('offen').onclick=e=>{go(+e.currentTarget.dataset.d);scrollTo({top:0,behavior:'smooth'})};
@@ -240,18 +273,19 @@ function verbinden(){
  trennen();const slow=setTimeout(()=>say('Die Stände sind gerade nicht erreichbar. Es wird weiter versucht.'),10000);
  for(const p of abo){const q=src[p]=new EventSource(raum[p]+'.json');
   const ev=art=>e=>{const {path,data:v}=JSON.parse(e.data);if(art==='put')setze(p,path,v);else for(const k in v)setze(p,path+'/'+k,v[k]);
-   uebernehmen(p);if(!nReady)return;clearTimeout(slow);if(!umgezogen){umgezogen=true;umziehen()}
+   uebernehmen(p);if(!nReady)return;clearTimeout(slow);if(!umgezogen){umgezogen=true;umziehen().then(anmelden)}
    if(Object.keys(pend).length)flush();else if(msg!=='Gespeichert')say(nur?'Dein Stand ist aktuell.':'Alle Stände sind aktuell.')};
   q.addEventListener('put',ev('put'));q.addEventListener('patch',ev('patch'));
   const zu=()=>{clearTimeout(slow);q.close();say('Kein Zugriff auf die Datenbank. Prüfe den Link und die Regeln.')};
   q.addEventListener('cancel',zu);q.onerror=()=>{if(q.readyState===2)zu()}}
 }
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!regelnOk&&nReady)anmelden()});
 addEventListener('online',()=>{if(Object.keys(src).length)verbinden()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Object.values(src).some(q=>q.readyState===2))verbinden()});
 const links={};
 for(const p of ['b','c'])$('lk'+p).onclick=async()=>{const url=links[p];try{if(navigator.share)return await navigator.share({title:'Liegestütze 2027',url});await navigator.clipboard.writeText(url);$('tm').textContent='Link kopiert.'}catch(e){if(e?.name!=='AbortError')$('tm').textContent=url}};
 $('dazu').onclick=()=>{$('nd').open=true;$('inc').focus()};
-$('rk').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(REGELN);b.textContent='Kopiert'}catch{b.textContent='Kopieren ging nicht'}};
+for(const k of document.querySelectorAll('.rk'))k.onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(REGELN);b.textContent='Kopiert'}catch{b.textContent='Kopieren ging nicht'}};
 $('sf').onsubmit=async e=>{e.preventDefault();const sm=$('sm'),b=e.target.querySelector('button');let h='';
  try{const u=$('surl').value.trim();h=new URL(/^https?:/.test(u)?u:'https://'+u).hostname}catch{}
  const code=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('');
@@ -266,7 +300,8 @@ async function start(){
  trennen();$('setup').hidden=!!m;$('app').hidden=!m;if(!m)return;
  host=m[1];nur=m[3]?.[1]||'';abo=nur?[nur]:ALLE;names={a:'Person 1',b:'Person 2',c:''};P=nur?[nur]:['a','b'];
  $('jahr').textContent=nur?'Dein Jahr':'Euer Jahr';for(const p of ALLE)$('l'+p).hidden=!abo.includes(p);
- for(const p of ['b','c'])if(!nur||nur===p){const c=nur?m[2]:await codeFuer(p,m[2]);raum[p]=`https://${host}/raum/${c}`;links[p]=location.origin+location.pathname+`#${host}~${c}~${p}`}
+ for(const p of ['b','c'])if(!nur||nur===p){const c=nur?m[2]:await codeFuer(p,m[2]);code[p]=c;raum[p]=`https://${host}/raum/${c}`;links[p]=location.origin+location.pathname+`#${host}~${c}~${p}`}
+ code.a=nur?'':m[2];raum.chef=`https://${host}/chef`;regelnOk=true;undo.length=0;
  raum.a=nur?'':`https://${host}/raum/${m[2]}`;
  if(nur)me=nur;else{me=ls('ls-ich');if(!ALLE.includes(me))me=null}
  const k=nur?'ls-raum-'+nur:'ls-raum';for(const x in pend)delete pend[x];

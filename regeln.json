@@ -1,12 +1,17 @@
 {
   "rules": {
+    "chef": {
+      "$code": {
+        ".write": "$code.length >= 20 && newData.isString() && newData.val().length >= 20 && newData.val() !== $code && (!data.exists() || data.val() === newData.val())"
+      }
+    },
     "raum": {
       "$code": {
         ".read": "$code.length >= 20",
         "stand": {
           "$p": {
             "$tag": {
-              ".write": "$code.length >= 20 && ($p === 'a' || $p === 'b') && $tag.matches(/^t[0-9]{1,3}$/) && newData.exists()",
+              ".write": "$code.length >= 20 && ($p === 'a' || $p === 'b') && $tag.matches(/^t[0-9]{1,3}$/) && newData.exists() && (!root.child('chef/' + $code).exists() || now < root.child('raum/' + root.child('chef/' + $code).val() + '/plan/' + $tag).val() || newData.val() === root.child('raum/' + root.child('chef/' + $code).val() + '/freigabe/' + $code + '/' + $tag).val())",
               ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999"
             }
           }
@@ -15,6 +20,32 @@
           "$p": {
             ".write": "$code.length >= 20 && ($p === 'a' || $p === 'b') && newData.exists()",
             ".validate": "newData.isString() && newData.val().length <= 20"
+          }
+        },
+        "antrag": {
+          "$tag": {
+            ".write": "$code.length >= 20 && $tag.matches(/^t[0-9]{1,3}$/)",
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999"
+          }
+        },
+        "abgelehnt": {
+          "$tag": {
+            ".write": "$code.length >= 20 && $tag.matches(/^t[0-9]{1,3}$/)",
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999"
+          }
+        },
+        "plan": {
+          ".write": "$code.length >= 20 && !root.child('chef/' + $code).exists() && newData.exists()",
+          "$tag": {
+            ".validate": "$tag.matches(/^t[0-9]{1,3}$/) && newData.isNumber()"
+          }
+        },
+        "freigabe": {
+          "$ziel": {
+            "$tag": {
+              ".write": "$code.length >= 20 && !root.child('chef/' + $code).exists() && $tag.matches(/^t[0-9]{1,3}$/) && newData.exists()",
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999"
+            }
           }
         }
       }
