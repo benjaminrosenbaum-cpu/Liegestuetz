@@ -102,7 +102,7 @@ input{font-size:16px;background:var(--card);border:1.5px solid var(--line);paddi
 </section>
 
 <style>
-#bil h2{margin-bottom:12px}
+#bil h2{margin-bottom:4px}#jz{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;margin-bottom:14px;color:var(--mute)}#jz .num{font-size:34px;color:var(--ink)}
 #duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #duo div{background:var(--f);border-radius:24px;padding:18px;color:var(--ink)}
 #duo p{color:var(--mute);font-size:15px}#duo .n{font-weight:600;color:var(--t);font-size:16px;overflow-wrap:anywhere}
@@ -123,6 +123,7 @@ input{font-size:16px;background:var(--card);border:1.5px solid var(--line);paddi
 #felder{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;margin-block:10px}#felder label{color:var(--t)}#felder input{color:var(--ink)}#nf button{width:100%}#nf label{font-weight:600}
 </style>
 <section id="bil" class="in"><h2 id="jahr">Euer Jahr</h2>
+<p id="jz"><span class="num">66.795</span> <span id="jt">Liegestütze pro Person bis 31. Dezember</span></p>
 <div id="duo"></div>
 <button id="offen" hidden></button></section>
 <section id="kal" class="in"><div class="card"><h2>Kalender</h2>
@@ -332,7 +333,7 @@ async function start(){
  if(!m&&!location.hash){const alt=ls('ls-raum')||ALLE.map(p=>ls('ls-raum-'+p)).find(Boolean);if(alt&&hash.test(alt)){history.replaceState(null,'',alt);m=hash.exec(alt)}}
  trennen();$('setup').hidden=!!m;$('app').hidden=!m;if(!m)return;
  host=m[1];nur=m[3]?.[1]||'';abo=nur?[nur]:KERN;names=NAMEN();neu='';nDirty=false;$('felder').replaceChildren();P=nur?[nur]:['a','b'];
- $('jahr').textContent=nur?'Dein Jahr':'Euer Jahr';
+ $('jahr').textContent=nur?'Dein Jahr':'Euer Jahr';$('jt').textContent=nur?'Liegestütze bis 31. Dezember':'Liegestütze pro Person bis 31. Dezember';
  for(const p of ALLE.slice(1))if(!nur||nur===p){const c=nur?m[2]:await codeFuer(p,m[2]);code[p]=c;raum[p]=`https://${host}/raum/${c}`;links[p]=location.origin+location.pathname+`#${host}~${c}~${p}`}
  code.a=nur?'':m[2];raum.chef=`https://${host}/chef`;regelnOk=true;undo.length=0;
  raum.a=nur?'':`https://${host}/raum/${m[2]}`;
