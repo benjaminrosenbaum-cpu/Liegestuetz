@@ -11,13 +11,13 @@
 :root{color-scheme:light dark;--bg:light-dark(#f3f8f9,#14262f);--sky:light-dark(#dbe9ef,#1b3440);--card:light-dark(#fff,#1d343f);--ink:light-dark(#24404d,#e4eef1);--mute:light-dark(#557080,#a3b9c2);--line:light-dark(#d5e2e7,#34505d);--soft:light-dark(#e9f1f4,#284450);
 --a:light-dark(#5b93b3,#8fbfd8);--b:light-dark(#78a58d,#a6ccb5);--at:light-dark(#32698a,#a5cee3);--bt:light-dark(#40705a,#b6d8c4);--af:light-dark(#dceaf2,#28495a);--bf:light-dark(#dfece4,#2c4a43)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;touch-action:manipulation}
 body{margin:0;background:linear-gradient(var(--sky),var(--bg) 520px) no-repeat var(--bg);color:var(--ink);font:16px/1.5 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;overflow-x:clip}
 h1,h2,p{margin:0}h2{font-size:22px;font-weight:600;line-height:1.2}.num{font-weight:500;line-height:1.05;font-variant-numeric:tabular-nums}
 .card{background:var(--card);border-radius:24px;padding:18px;box-shadow:0 6px 24px light-dark(#24404d14,#00000026)}
 .in{max-width:560px;margin:auto;padding-inline:16px}
 button,input{font:inherit;color:inherit;min-height:48px;border-radius:16px}
-button{cursor:pointer;border:0;background:var(--soft);font-weight:600;padding:8px 12px}
+button{cursor:pointer;-webkit-user-select:none;user-select:none;border:0;background:var(--soft);font-weight:600;padding:8px 12px}
 button:disabled{opacity:.4;cursor:default}
 input{font-size:16px;background:var(--card);border:1.5px solid var(--line);padding:8px 12px;width:100%}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
